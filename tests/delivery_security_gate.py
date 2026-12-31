@@ -25,9 +25,9 @@ check(
     "Current response returns paid codes to the browser; replace with an authenticated delivery endpoint."
 )
 check(
-    "POS UI does not render gift codes in the sale result",
-    "state.lastSalePaidCodes||[]" in app and "state.lastSaleBonusCodes||[]" in app,
-    "The result panel should show paid codes only; bonus codes are passed only to the receipt action."
+    "POS UI does not expose card codes in the sale result",
+    "أكواد الكروت المدفوعة" not in app and "copy-sale-codes" not in app,
+    "Current POS UI still displays paid codes and offers copying them. Hiding gift codes alone does not satisfy the approved rule; remove browser-visible codes only after a secure customer-delivery path is ready."
 )
 check(
     "Receipt has distinct paid and gift sections",
