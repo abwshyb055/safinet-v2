@@ -105,7 +105,7 @@ for token in ['saveOfflineSnapshot','getOfflineSnapshot','OFFLINE_DB','IndexedDB
     assert token in service_js, f'missing offline cache service: {token}'
 for token in ["state.mode==='offline'",'للقراءة فقط','saveOfflineSnapshot','getCurrentProfile()']:
     assert token in app_js, f'missing offline read-only handling: {token}'
-assert "safinet-v2-shell-11" in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert "safinet-v2-shell-12" in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert (ROOT/'docs/OFFLINE_MODE_AR.md').exists()
 print('PASS: phase 8 offline read-only cache and safety guards static checks')
 
