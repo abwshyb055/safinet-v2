@@ -208,3 +208,9 @@ assert "Sale completed but workspace refresh failed" in sale_submit
 assert "تم تنفيذ البيع، لكن تعذر تحديث بيانات الشاشة" in sale_submit
 assert "لا تكرر البيع" in sale_submit
 print('PASS: committed sale is not misreported as failed after refresh errors')
+
+# POS double-submit guard: ignore repeated clicks while one sale request is pending.
+assert "if(form.dataset.submitting==='true')return" in sale_submit
+assert "submitButton.disabled=true" in sale_submit
+assert "unlockSubmit()" in sale_submit
+print('PASS: POS sale form blocks concurrent duplicate submissions')
