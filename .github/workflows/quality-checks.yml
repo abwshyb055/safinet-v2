@@ -1,0 +1,47 @@
+name: SafiNet development quality checks
+
+on:
+  push:
+    branches:
+      - safinet-v2-development
+    paths:
+      - "js/**"
+      - "sql/**"
+      - "tests/**"
+      - ".github/workflows/quality-checks.yml"
+  pull_request:
+    branches:
+      - safinet-v2-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check --input-type=module < js/app.js
+          node --check --input-type=module < js/printer.js
+          node --check --input-type=module < js/supabase-service.js
+      - name: Run delivery security diagnostic
+        run: python tests/delivery_security_gate.py
+      - name: Run repository static checks
+        run: python tests/check_project.py
+      - name: Run SQL source security audit
+        run: python tests/security_audit.py
