@@ -229,3 +229,9 @@ assert "if(form.dataset.saleFingerprint!==saleFingerprint)" in sale_submit
 assert "form.dataset.saleIdempotencyKey=crypto.randomUUID()" in sale_submit
 assert "delete form.dataset.saleFingerprint" in sale_submit
 print('PASS: POS retry idempotency key is bound to exact sale payload')
+
+# Ambiguous network failures must not allow a changed payload to create a new sale.
+assert "if(form.dataset.saleIdempotencyKey&&form.dataset.saleFingerprint!==saleFingerprint)" in sale_submit
+assert "أعد المحاولة بالبيانات نفسها أولاً" in sale_submit
+assert "if(e&&typeof e.code==='string'&&e.code)" in sale_submit
+print('PASS: ambiguous POS retries cannot switch payload and create a second sale')
