@@ -137,7 +137,7 @@ native_js=(ROOT/'js'/'native-android.js').read_text(encoding='utf-8')
 for token in ['App.addListener(\'backButton\'','appStateChange','Network.addListener','Network.getStatus','onNetworkChange']:
     assert token in native_js, f'phase11 native bridge missing: {token}'
 assert "'./js/native-android.js'" in (ROOT/'sw.js').read_text(encoding='utf-8')
-assert 'safinet-v2-shell-11' in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert 'safinet-v2-shell-12' in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert '@capacitor/network' in json.loads((ROOT/'package.json').read_text(encoding='utf-8'))['dependencies']
 assert 'setupNativeAndroid' in (ROOT/'js'/'app.js').read_text(encoding='utf-8')
 assert (ROOT/'docs'/'ANDROID_PHASE11_AR.md').is_file()
