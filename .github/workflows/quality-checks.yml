@@ -45,3 +45,5 @@ jobs:
         run: python tests/check_project.py
       - name: Run SQL source security audit
         run: python tests/security_audit.py
+      - name: Review card-code access policies
+        run: python tests/card_code_access_review.py
