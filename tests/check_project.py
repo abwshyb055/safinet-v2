@@ -198,3 +198,13 @@ assert 'v_existing.package_id<>p_package_id' in phase16_sql
 assert 'v_existing.quantity<>p_quantity' in phase16_sql
 assert (ROOT / 'sql/ACCEPTANCE_DIAGNOSTICS_READONLY.sql').is_file()
 print('PASS: phase 16 sale idempotency payload lock and read-only diagnostics')
+
+# Sale UX regression: a committed sale must not be reported as failed if the
+# subsequent workspace refresh fails. The user must be warned not to retry.
+sale_submit_start = app_js.find('async function submitSale(')
+sale_submit_end = app_js.find('async function submitCommission(', sale_submit_start)
+sale_submit = app_js[sale_submit_start:sale_submit_end] if sale_submit_start >= 0 and sale_submit_end > sale_submit_start else ''
+assert "Sale completed but workspace refresh failed" in sale_submit
+assert "تم تنفيذ البيع، لكن تعذر تحديث بيانات الشاشة" in sale_submit
+assert "لا تكرر البيع" in sale_submit
+print('PASS: committed sale is not misreported as failed after refresh errors')
