@@ -16,12 +16,12 @@ end = sql.find("$$;", start)
 sale_fn = sql[start:end + 3] if start >= 0 and end >= 0 else ""
 check(
     "Sale RPC must not return gift codes to POS",
-    not re.search(r"'bonus_card_codes'\\s*,|'card_codes'\\s*,", sale_fn, re.I),
+    not any(key in sale_fn for key in ["'bonus_card_codes'", "'card_codes'"]),
     "Current migration returns bonus_card_codes and a combined card_codes field; server-side delivery is still required."
 )
 check(
     "Sale RPC response should not return paid codes either",
-    not re.search(r"'paid_card_codes'\\s*,", sale_fn, re.I),
+    "'paid_card_codes'" not in sale_fn,
     "Current response returns paid codes to the browser; replace with an authenticated delivery endpoint."
 )
 check(
