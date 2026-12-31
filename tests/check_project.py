@@ -221,3 +221,11 @@ assert "form.dataset.saleIdempotencyKey=form.dataset.saleIdempotencyKey||crypto.
 assert "p_idempotency_key:form.dataset.saleIdempotencyKey" in sale_submit
 assert "const result=await rpc('create_sale',args);delete form.dataset.saleIdempotencyKey" in sale_submit
 print('PASS: POS retries reuse idempotency key until sale RPC succeeds')
+
+# An idempotency key must remain bound to the exact sale payload. If the POS
+# changes package, quantity or phone after a failed attempt, a fresh key is required.
+assert "const saleFingerprint=JSON.stringify(salePayload)" in sale_submit
+assert "if(form.dataset.saleFingerprint!==saleFingerprint)" in sale_submit
+assert "form.dataset.saleIdempotencyKey=crypto.randomUUID()" in sale_submit
+assert "delete form.dataset.saleFingerprint" in sale_submit
+print('PASS: POS retry idempotency key is bound to exact sale payload')
