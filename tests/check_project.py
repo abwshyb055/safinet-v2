@@ -214,3 +214,10 @@ assert "if(form.dataset.submitting==='true')return" in sale_submit
 assert "submitButton.disabled=true" in sale_submit
 assert "unlockSubmit()" in sale_submit
 print('PASS: POS sale form blocks concurrent duplicate submissions')
+
+# Keep the same idempotency key when a request fails ambiguously (e.g. timeout),
+# and clear it only after the RPC confirms a completed sale.
+assert "form.dataset.saleIdempotencyKey=form.dataset.saleIdempotencyKey||crypto.randomUUID()" in sale_submit
+assert "p_idempotency_key:form.dataset.saleIdempotencyKey" in sale_submit
+assert "const result=await rpc('create_sale',args);delete form.dataset.saleIdempotencyKey" in sale_submit
+print('PASS: POS retries reuse idempotency key until sale RPC succeeds')
