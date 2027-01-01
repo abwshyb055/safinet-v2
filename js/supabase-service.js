@@ -68,10 +68,10 @@ export async function loadWorkspace(profile) {
     agents=data.filter(x=>x.role==='agent').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'active':'suspended',sales:0}));
     points=data.filter(x=>x.role==='pos').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:null,balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'unlinked':'suspended'}));
   } else if (role==='agent') {
-    const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id').eq('agent_id',profile.id).eq('status','active');
+    const {data:links,error:linkError}=await db.from('pos_agent_links').select('id,pos_id,status').eq('agent_id',profile.id).in('status',['active','ended']);
     if(linkError) throw linkError;
-    const ids=(links||[]).map(x=>x.pos_id);
-    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;points=data.map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:'linked'}));}
+    const ids=[...new Set((links||[]).map(x=>x.pos_id))];
+    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;const linkByPos=new Map((links||[]).map(x=>[x.pos_id,x]));points=data.map(x=>{const link=linkByPos.get(x.id);return {id:x.id,link_id:link?.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:link?.status==='active'?'linked':'disabled'};});}
   }
   const packageMap=new Map(packagesRes.data.map(x=>[x.id,x.name]));
   const pointMap=new Map(points.map(x=>[x.id,x.name]));
