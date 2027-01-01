@@ -5,10 +5,10 @@ export const demoData = {
   stats: { sales: 128450, salesCount: 247, cards: 1860, agents: 18, pos: 94, commission: 6422.5 },
   networks: [{id:'n1',name:'الصديق نت - عدن',governorate:'عدن',city:'عدن',district:'المنصورة',address:'',status:'active'}],
   packages: [
-    {id:'p1',name:'باقة 4 ميجا',customer_price:500,seller_price:450,available:420,active:true},
-    {id:'p2',name:'باقة 8 ميجا',customer_price:1000,seller_price:900,available:315,active:true},
-    {id:'p3',name:'باقة يوم كامل',customer_price:1500,seller_price:1350,available:186,active:true},
-    {id:'p4',name:'باقة أسبوع',customer_price:5000,seller_price:4500,available:92,active:true}
+    {id:'p1',agent_id:'a1',name:'باقة 4 ميجا',customer_price:500,seller_price:450,available:420,active:true},
+    {id:'p2',agent_id:'a1',name:'باقة 8 ميجا',customer_price:1000,seller_price:900,available:315,active:true},
+    {id:'p3',agent_id:'a2',name:'باقة يوم كامل',customer_price:1500,seller_price:1350,available:186,active:true},
+    {id:'p4',agent_id:'a3',name:'باقة أسبوع',customer_price:5000,seller_price:4500,available:92,active:true}
   ],
   agents: [
     {id:'a1',name:'وكيل المدينة',phone:'770000001',city:'عدن',balance:42800,status:'active',sales:36500},
