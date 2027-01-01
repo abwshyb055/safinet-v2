@@ -167,3 +167,19 @@ order by tablename;
 - أضيف فحص مقارنة ثابت الزمن للسر.
 - إذا قبلت Meta الرسالة وأعادت معرف الرسالة ثم فشل حفظ النتيجة في قاعدة البيانات، يترك العامل الطلب بحالة `processing` ولا يحوله إلى `failed` قابل لإعادة المحاولة تلقائياً؛ هذا يقلل خطر إرسال الرسالة نفسها مرتين. يلزم عندها فحص يدوي ومطابقة معرف المزود قبل أي إعادة محاولة.
 - لا يوجد حتى الآن مجدول أو مستدعٍ تلقائي، ولا ينبغي استدعاء الدالة من المتصفح أو تضمين سرها في تطبيق POS.
+
+
+## تشغيل طلبات التسليم المعلقة تلقائياً
+
+أضيفت الدالة `supabase/functions/dispatch-pending-deliveries/index.ts` لتقرأ معرفات الطلبات ذات الحالة `pending` فقط (بحد أقصى 10 في كل استدعاء)، ثم تستدعي عامل الإرسال الداخلي لكل طلب. لا تقرأ الأكواد ولا تعيدها.
+
+### النشر التجريبي
+
+1. تأكد أولاً من مراجعة الترحيلات 011 و012 و013 وتشغيلها في مشروع Supabase تجريبي بالترتيب.
+2. انشر الدالتين `dispatch-customer-delivery` و`dispatch-pending-deliveries` مع إعدادات `supabase/config.toml`.
+3. اضبط الأسرار في Supabase Functions Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DELIVERY_WORKER_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`.
+4. لا تضع `DELIVERY_WORKER_SECRET` أو service role key في الواجهة أو GitHub.
+5. بعد التحقق من قالب Meta المعتمد وإجراء إرسال تجريبي بموافقة صاحبه، اضبط مجدولاً موثوقاً لاستدعاء `dispatch-pending-deliveries` دورياً مع JWT صالح وترويسة `x-safinet-worker-secret`. لم نضف جدولة تلقائية إلى قاعدة البيانات؛ توقيت التشغيل وتواتره يحتاجان ضبطاً ومراقبة في بيئة الاختبار.
+6. راقب حالات pending/processing/sent/failed، وعالج processing العالقة يدوياً بعد التحقق من سجل Meta قبل إعادة أي محاولة.
+
+**تنبيه أمان:** لا تعِد تلقائياً إرسال طلب processing عالق؛ ربما قبلت Meta الرسالة وفشل تسجيل الرد. إعادة المحاولة دون مطابقة معرف المزود قد ترسل أكواد العميل مرتين.
