@@ -58,3 +58,5 @@ jobs:
         run: python tests/edge_delivery_worker_review.py
       - name: Review scheduled delivery dispatcher
         run: python tests/delivery_dispatcher_review.py
+      - name: Review agent POS controls and resumable uploads
+        run: python tests/agent_controls_upload_review.py
