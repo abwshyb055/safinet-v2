@@ -1,6 +1,6 @@
 // SafiNet customer delivery worker — server-side only.
 // Configure the required secrets in Supabase Edge Function settings; never commit them.
-const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TEMPLATE_NAME", "WHATSAPP_TEMPLATE_LANGUAGE"];
+const required = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "DELIVERY_WORKER_SECRET", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TEMPLATE_NAME", "WHATSAPP_TEMPLATE_LANGUAGE"];
 const env = (name: string) => Deno.env.get(name)?.trim() ?? "";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -79,15 +79,19 @@ Deno.serve(async (request) => {
       await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "failed", p_provider_reference: null, p_error_code: "provider_missing_message_id" });
       return json({ status: "failed", error_code: "provider_missing_message_id" }, 502);
     }
+    providerAccepted = true;
     await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "sent", p_provider_reference: providerReference, p_error_code: null });
     return json({ status: "sent", delivery_id: deliveryId });
   } catch (error) {
     const message = error instanceof Error ? error.message : "worker_error";
-    if (deliveryId && attemptNo > 0) {
+    // If Meta accepted the message but recording the result failed, leave the
+    // row processing for manual reconciliation. Never mark it retryable: that
+    // could send the same customer message twice.
+    if (deliveryId && attemptNo > 0 && !providerAccepted) {
       try {
         await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "failed", p_provider_reference: null, p_error_code: message.slice(0, 120) });
       } catch { /* preserve the original failure; database state remains visible for operator review */ }
     }
-    return json({ error: "delivery_worker_failed", detail: message }, 500);
+    return json({ error: "delivery_worker_failed", detail: providerAccepted ? "provider_accepted_result_needs_reconciliation" : message }, 500);
   }
 });
