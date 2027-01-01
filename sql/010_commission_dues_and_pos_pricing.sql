@@ -65,6 +65,27 @@ end $$;
 revoke all on function public.record_commission_settlement(uuid,numeric,text,text,text) from public;
 grant execute on function public.record_commission_settlement(uuid,numeric,text,text,text) to authenticated;
 
+create or replace function public.set_pos_pricing_mode(
+ p_pos_id uuid,p_pricing_mode text
+) returns jsonb language plpgsql security definer set search_path=public,pg_temp
+as $
+declare v_link_id uuid;
+begin
+ if not public.is_active_user() or not exists(select 1 from public.profiles where id=auth.uid() and role='agent') then
+  raise exception 'الوكيل النشط فقط يستطيع تغيير نظام عمولة نقاط البيع';
+ end if;
+ if p_pricing_mode not in ('commission','no_commission') then raise exception 'نظام التسعير غير صحيح'; end if;
+ update public.pos_agent_links set pricing_mode=p_pricing_mode
+ where agent_id=auth.uid() and pos_id=p_pos_id and status='active'
+ returning id into v_link_id;
+ if v_link_id is null then raise exception 'نقطة البيع غير مرتبطة بك أو أن الربط غير نشط'; end if;
+ insert into public.audit_log(actor_id,action,entity_type,entity_id,details)
+ values(auth.uid(),'pos_pricing_mode_changed','pos_agent_link',v_link_id,jsonb_build_object('pos_id',p_pos_id,'pricing_mode',p_pricing_mode));
+ return jsonb_build_object('link_id',v_link_id,'pos_id',p_pos_id,'pricing_mode',p_pricing_mode);
+end $;
+revoke all on function public.set_pos_pricing_mode(uuid,text) from public;
+grant execute on function public.set_pos_pricing_mode(uuid,text) to authenticated;
+
 create or replace function public.create_sale(
   p_package_id uuid,p_quantity integer,p_customer_phone text default null,
   p_idempotency_key uuid default gen_random_uuid()
