@@ -75,8 +75,12 @@ export async function loadWorkspace(profile) {
     const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address,status,role').in('role',['agent','pos']);
     if(error) throw error;
     const balances=walletsRes.data;
-    agents=data.filter(x=>x.role==='agent').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'active':'suspended',sales:0}));
-    points=data.filter(x=>x.role==='pos').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:null,balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'unlinked':'suspended'}));
+    const {data:activeLinks,error:activeLinksError}=await db.from('pos_agent_links').select('agent_id,pos_id,pricing_mode').eq('status','active');
+    if(activeLinksError) throw activeLinksError;
+    const salesByAgent=new Map();for(const sale of (salesRes.data||[])){const current=salesByAgent.get(sale.agent_id)||0;salesByAgent.set(sale.agent_id,current+Number(sale.total_amount||0));}
+    agents=data.filter(x=>x.role==='agent').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'active':'suspended',sales:salesByAgent.get(x.id)||0}));
+    const activeByPos=new Map((activeLinks||[]).map(link=>[link.pos_id,link]));
+    points=data.filter(x=>x.role==='pos').map(x=>{const link=activeByPos.get(x.id);return {id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:link?.agent_id||null,balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status!=='active'?'suspended':link?'linked':'unlinked',pricing_mode:link?.pricing_mode||'commission'};});
   } else if (role==='agent') {
     const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id,pricing_mode').eq('agent_id',profile.id).eq('status','active');
     if(linkError) throw linkError;
