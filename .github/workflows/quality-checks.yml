@@ -55,3 +55,5 @@ jobs:
         run: python tests/delivery_payload_server_only_review.py
       - name: Review Edge delivery worker source
         run: python tests/edge_delivery_worker_review.py
+      - name: Review scheduled delivery dispatcher
+        run: python tests/delivery_dispatcher_review.py
