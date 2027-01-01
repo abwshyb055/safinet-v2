@@ -64,3 +64,5 @@ jobs:
         run: python tests/persistent_upload_recovery_review.py
       - name: Review account password change
         run: python tests/password_change_review.py
+      - name: Review POS sales history view
+        run: python tests/pos_sales_view_review.py
