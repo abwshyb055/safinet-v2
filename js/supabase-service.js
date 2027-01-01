@@ -56,7 +56,7 @@ export async function loadWorkspace(profile) {
   const role = profile.role;
   const [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes] = await Promise.all([
     db.from('packages').select('id,agent_id,network_id,name,customer_price,seller_price,is_active').eq('is_active',true).order('created_at',{ascending:false}),
-    fetchAllRows(()=>db.from('sales').select('id,created_at,quantity,bonus_quantity,promotion_name_snapshot,total_amount,commission_rate,commission_amount,status,package_id,pos_id,agent_id').order('created_at',{ascending:false})),
+    fetchAllRows(()=>db.from('sales').select('id,created_at,quantity,bonus_quantity,promotion_name_snapshot,total_amount,commission_rate,commission_amount,status,package_id,pos_id,agent_id').order('created_at',{ascending:false}).order('id',{ascending:true})),
     db.from('wallet_balances').select('id,owner_id,wallet_type,currency,balance'),
     db.from('ledger_entries').select('id,wallet_id,amount,entry_type,description,created_at').order('created_at',{ascending:false}).limit(100),
     db.from('commission_settings').select('rate').eq('singleton',true).single(),
