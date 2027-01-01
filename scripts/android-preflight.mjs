@@ -14,7 +14,7 @@ for (const file of ['index.html', 'manifest.json', 'sw.js', 'js/app.js', 'js/nat
 }
 if (cap.appId !== 'net.safinet.app') errors.push('معرف Android غير مطابق للمعرف المعتمد.');
 if (cap.appName !== 'صافي نت') errors.push('اسم التطبيق غير مطابق.');
-if (cap.webDir !== '.') errors.push('webDir يجب أن يشير إلى جذر المشروع الحالي.');
+if (cap.webDir !== 'www') errors.push('webDir يجب أن يشير إلى مجلد www.');
 for (const dep of ['@capacitor/core', '@capacitor/android', '@capacitor/app', '@capacitor/network', '@capacitor/status-bar']) {
   if (!pkg.dependencies?.[dep]) errors.push(`اعتماد Capacitor مفقود: ${dep}`);
 }
