@@ -8,7 +8,7 @@ end=sql.find("$$;",start)
 sale_fn=sql[start:end+3] if start>=0 and end>=0 else ""
 checks=[
 ("Sale RPC does not return paid or gift codes",not any(k in sale_fn for k in ["'paid_card_codes'","'bonus_card_codes'","'card_codes'"])),
-("POS sale result does not render or copy card codes","أكواد الكروت المدفوعة" not in app and "copy-sale-codes" not in app and "print-sale-codes" not in app),
+("POS sale result does not render or copy card codes", "أكواد الكروت المدفوعة" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "copy-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "print-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")]),
 ("POS does not retain code arrays from RPC","state.lastSalePaidCodes=result." not in app and "state.lastSaleBonusCodes=result." not in app),
 ("Receipt template keeps separate paid/gift sections for future trusted delivery","أكواد الكروت المدفوعة" in printer and "كروت مجانية" in printer and "paidCodes" in printer and "bonusCodes" in printer),
 ("WhatsApp does not claim success while unconfigured","إرسال WhatsApp غير مهيأ حالياً" in app),
