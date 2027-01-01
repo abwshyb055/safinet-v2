@@ -36,6 +36,8 @@ phase7_sql=(ROOT/'sql/006_reporting_indexes.sql').read_text(encoding='utf-8')
 phase13_sql=(ROOT/'sql/007_security_financial_fixes.sql').read_text(encoding='utf-8')
 
 # phase 17-19: commission due accounting, reversal, POS deposit idempotency and UI compatibility.
+app_js=(ROOT/'js'/'app.js').read_text(encoding='utf-8')
+service_js=(ROOT/'js'/'supabase-service.js').read_text(encoding='utf-8')
 phase17_sql=(ROOT/'sql/010_commission_dues_and_pos_pricing.sql').read_text(encoding='utf-8')
 phase18_sql=(ROOT/'sql/011_reverse_commission_due_on_sale_cancel.sql').read_text(encoding='utf-8')
 phase19_sql=(ROOT/'sql/012_harden_pos_deposit_idempotency.sql').read_text(encoding='utf-8')
