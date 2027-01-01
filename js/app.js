@@ -121,15 +121,18 @@ async function submitSale(form){
  try{
   if(state.mode==='live'){
    const result=await rpc('create_sale',args);
+   let deliveryRecordWarning='';
+   try{await rpc('set_sale_delivery_method',{p_sale_id:result.sale_id,p_delivery_method:method});}
+   catch(deliveryError){console.error('Could not record sale delivery method',deliveryError);deliveryRecordWarning='<p class="inline-note" style="color:var(--red)">تنبيه: اكتمل البيع، لكن تعذر حفظ طريقة التسليم في سجل العملية. لا تعِد البيع؛ يمكنك متابعة التسليم من هذه النافذة.</p>';}
    delete form.dataset.saleFingerprint;
    delete form.dataset.saleIdempotencyKey;
    const paidCodes=result.paid_card_codes||[],bonusCodes=result.bonus_card_codes||[];
    state.lastSaleCodes=[...paidCodes,...bonusCodes];
-   state.lastSaleResult={...result,paid_card_codes:paidCodes,bonus_card_codes:bonusCodes,package_name:state.data.packages.find(p=>p.id===fd.get('package_id'))?.name||'',customer_phone:phone};
+   state.lastSaleResult={...result,paid_card_codes:paidCodes,bonus_card_codes:bonusCodes,delivery_method:method,package_name:state.data.packages.find(p=>p.id===fd.get('package_id'))?.name||'',customer_phone:phone};
    const session=await getCurrentProfile();state.supabaseData=await loadWorkspace(session.profile);applyWorkspace(state.supabaseData);renderPage();
    const deliveryAction=method==='sms'?'deliver-sale-sms':method==='print'?'print-sale-codes':'deliver-sale-whatsapp';
    const deliveryLabel=method==='sms'?'إرسال عبر SMS':method==='print'?'طباعة إيصال العميل':'فتح واتساب لإرسال الرسالة';
-   dialog('اكتملت عملية البيع','<div class="callout">رقم العملية: '+result.sale_id+'<br>الكروت المدفوعة: '+result.quantity+'<br>الكروت المجانية المضافة للعميل: '+(result.bonus_quantity||0)+'<br>الإجمالي المستحق: '+money(result.total_amount)+'</div><p class="inline-note">تم تجهيز بيانات التسليم. واتساب غير مربوط رسمياً بصافي نت: الزر يفتح واتساب على جهاز نقطة البيع برسالة جاهزة، ويجب على الموظف مراجعة الرسالة والضغط على إرسال بنفسه. لا يسجل النظام نجاح الإرسال تلقائياً. SMS يفتح تطبيق الرسائل، والطباعة تفتح نافذة طباعة النظام.</p><div class="form-actions"><button class="btn btn-primary" data-action="'+deliveryAction+'">'+deliveryLabel+'</button><button class="btn btn-outline" data-action="print-sale-codes">طباعة إيصال العميل</button></div>');
+   dialog('اكتملت عملية البيع','<div class="callout">رقم العملية: '+result.sale_id+'<br>الكروت المدفوعة: '+result.quantity+'<br>الكروت المجانية المضافة للعميل: '+(result.bonus_quantity||0)+'<br>الإجمالي المستحق: '+money(result.total_amount)+'</div><p class="inline-note">تم تجهيز بيانات التسليم. واتساب غير مربوط رسمياً بصافي نت: الزر يفتح واتساب على جهاز نقطة البيع برسالة جاهزة، ويجب على الموظف مراجعة الرسالة والضغط على إرسال بنفسه. لا يسجل النظام نجاح الإرسال تلقائياً. SMS يفتح تطبيق الرسائل، والطباعة تفتح نافذة طباعة النظام.</p>'+deliveryRecordWarning+'<div class="form-actions"><button class="btn btn-primary" data-action="'+deliveryAction+'">'+deliveryLabel+'</button><button class="btn btn-outline" data-action="print-sale-codes">طباعة إيصال العميل</button></div>');
    // لا تفتح روابط التسليم تلقائياً بعد استجابة RPC؛ المتصفحات قد تمنع النافذة المنبثقة.
    // يختار المستخدم زر التسليم داخل نافذة التأكيد حتى يتم الفتح من نقرة مباشرة.
   }else{toast('تم التحقق من نموذج البيع فقط؛ لم تُخصم أرصدة في الوضع التجريبي.');}
