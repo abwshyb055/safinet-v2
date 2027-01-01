@@ -15,7 +15,7 @@ select schemaname,tablename,policyname,cmd,roles,qual,with_check
 from pg_policies
 where schemaname='public'
   and tablename in ('profiles','networks','packages','pos_agent_links','cards','wallets','sales',
-                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log')
+                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log','commission_dues','commission_settlements','commission_due_reversals')
 order by tablename,policyname;
 
 -- 3) دوال SECURITY DEFINER التي لا تثبّت search_path.
