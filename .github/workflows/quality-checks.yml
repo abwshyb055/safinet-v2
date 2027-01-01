@@ -8,6 +8,7 @@ on:
       - "js/**"
       - "sql/**"
       - "tests/**"
+      - "supabase/**"
       - ".github/workflows/quality-checks.yml"
   pull_request:
     branches:
