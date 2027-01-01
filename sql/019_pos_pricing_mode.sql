@@ -1,3 +1,4 @@
+begin;
 -- Per-link pricing mode; historical sales retain their stored financial values.
 alter table public.pos_agent_links
   add column if not exists pricing_mode text not null default 'commission'
@@ -44,7 +45,6 @@ grant execute on function public.set_pos_link_pricing_mode(uuid,text,text) to au
 
 -- SafiNet v2 — 019: per-POS pricing mode with preserved sale snapshots.
 -- Additive replacement of create_sale; do not run on production without review.
-begin;
 
 create or replace function public.create_sale(
   p_package_id uuid,p_quantity integer,p_customer_phone text default null,
