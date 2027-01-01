@@ -1,92 +1,487 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#102a43">
-  <meta name="description" content="صافي نت — نظام إدارة الشبكات والوكلاء ونقاط البيع والكروت">
-  <title>صافي نت | SafiNet</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>صافي نت - SafiNet</title>
+<meta name="theme-color" content="#062b50">
+<meta name="description" content="صافي نت — نظام إدارة الشبكات والوكلاء ونقاط البيع والكروت">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#eef4fb;margin:0;padding-bottom:86px;color:#16202a;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:17px;font-weight:800;box-shadow:0 4px 12px rgba(13,127,214,.25);gap:4px}
+.topbar .ico{background:rgba(255,255,255,.18);padding:6px 9px;border-radius:10px;cursor:pointer;font-size:15px;min-width:38px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.topbar .ttl{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{padding:12px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 6px 18px rgba(13,45,90,.07)}
+.card-b{border:1.5px solid #d7e2ee;border-radius:16px;padding:13px;margin-bottom:12px;background:#fff}
+.section{font-weight:800;font-size:14px;margin:10px 4px 6px;color:#0b5cab}
+.profile-bar{background:#fff;margin:10px 12px 0;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.05);border:1px solid #e3eaf2}
+.profile-bar .pname{font-weight:900;font-size:15px}
+.profile-bar .pmeta{font-size:12px;color:#6b7785}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:12px;border:1.5px solid #dfe8f1;font-size:15px;background:#f7fafd;color:#16202a;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
+.field{display:flex;align-items:center;gap:6px;background:#f7fafd;border:1.5px solid #dfe8f1;border-radius:12px;padding:2px 10px;margin:6px 0}
+.field input{border:none;background:transparent;margin:0;flex:1;box-shadow:none}
+.field .lead{font-size:13px;color:#0b5cab;font-weight:800;white-space:nowrap;direction:ltr}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;border:none;border-radius:13px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%;margin-top:7px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn.g{background:linear-gradient(135deg,#2e7d32,#43a047)}
+.btn.r{background:linear-gradient(135deg,#c62828,#e53935)}
+.btn.o{background:linear-gradient(135deg,#ef6c00,#fb8c00)}
+.btn.gr{background:#607d8b}
+.btn.ol{background:#fff;color:#0d7fd6;border:1.8px solid #0d7fd6}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.sub{color:#6b7785;font-size:12.5px;line-height:1.5}
+.lbl{font-weight:800;font-size:13px;color:#33475b;margin-top:8px;display:block}
+.screen{display:none}
+.auth{max-width:470px;margin:auto;padding:22px 14px}
+.logo{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;margin:8px auto;box-shadow:0 8px 22px rgba(13,127,214,.35)}
+.auth h1{text-align:center;font-size:28px;font-weight:900;color:#0b5cab;margin:0}
+.links{display:flex;justify-content:space-between;margin:8px 2px;font-size:13px;font-weight:800;color:#0b5cab;cursor:pointer}
+.seg2{display:flex;background:#fff;border:1.5px solid #cfdbe8;border-radius:15px;padding:4px;gap:4px;margin:8px 0}
+.seg2 button{flex:1;border:none;background:transparent;padding:10px;border-radius:11px;font-weight:800;color:#41546b;cursor:pointer;margin:0;font-size:13.5px}
+.seg2 button.on{background:#e6f6f0;color:#0d7a5f;box-shadow:inset 0 0 0 1.5px #0d8f6d}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.stat{background:#fff;border-radius:15px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06);border-right:4px solid #0d7fd6}
+.stat.w{border-right-color:#ef6c00}.stat.g{border-right-color:#2e7d32}.stat.m{border-right-color:#7b1fa2}
+.stat b{font-size:20px;font-weight:900;color:#0b3c6d;display:block}
+.stat span{font-size:12px;color:#6b7785;font-weight:700}
+.search{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #dbe5f0;border-radius:13px;padding:2px 10px;margin:6px 0 12px}
+.search input{border:none;background:transparent;margin:0;flex:1}
+.pkg{background:#fff;border:1.7px solid #16202a;border-radius:16px;padding:13px;margin-bottom:14px}
+.pkg h4{margin:0 0 8px;font-size:19px;font-weight:900}
+.bdg{padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:800;display:inline-block;margin:2px 0}
+.bg{background:#d8f3ea;color:#00695c}.bb{background:#d6ebff;color:#1565c0}.br{background:#fde2e4;color:#c62828}
+.bon{background:#e8f5e9;color:#2e7d32}.boff{background:#ffe8cc;color:#d9480f}.bpen{background:#fff3cd;color:#856404}
+.binfo{background:#e3f2fd;color:#1565c0}
+.acts{display:flex;justify-content:space-around;border-top:1px solid #e6ecf3;margin-top:10px;padding-top:8px;flex-wrap:wrap;gap:4px}
+.act{background:none;border:none;font-size:13px;font-weight:800;cursor:pointer;padding:4px;color:#0d7fd6;min-height:36px}
+.act.r{color:#c62828}.act.g{color:#2e7d32}.act.o{color:#ef6c00}
+.sp{background:#fff;border-radius:16px;padding:14px;margin-bottom:11px;box-shadow:0 4px 12px rgba(0,0,0,.06);cursor:pointer}
+.sp-top{display:flex;justify-content:space-between;gap:8px}
+.sp-name{font-weight:900;font-size:16px}
+.sp-bal{font-weight:900;color:#1b5e20;font-size:16px}
+.debt-tag{background:#ffebee;color:#c62828;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:800;display:inline-block;margin-top:3px}
+.req{display:flex;justify-content:space-between;align-items:center;background:#fff8e1;border:1.5px solid #ffe082;border-radius:13px;padding:10px;margin-bottom:8px;gap:8px}
+.mini{border:none;border-radius:9px;padding:7px 11px;font-weight:800;font-size:12px;cursor:pointer;width:auto;margin:0;min-height:36px}
+.mini.ok{background:#2e7d32;color:#fff}.mini.no{background:#d32f2f;color:#fff}.mini.pri{background:#0d7fd6;color:#fff}
+.pill{padding:3px 9px;border-radius:16px;font-size:12px;font-weight:800;display:inline-block}
+.pill.ok{background:#e8f5e9;color:#2e7d32}.pill.wn{background:#fff3e0;color:#e65100}
+.agent-res{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid #e3eaf2;border-radius:13px;padding:11px;margin-bottom:8px;gap:8px}
+.rad-pkg{background:#fff;border:1.7px solid #16202a;border-radius:15px;padding:12px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.rad-pkg.sel{border-color:#0d7fd6;background:#f0f8ff}
+.rad-pkg.out{opacity:.55}
+.rad-pkg .info{flex:1}
+.rad-pkg .nm{font-size:17px;font-weight:900}
+.rad-pkg .ln{font-size:12.5px;margin-top:2px}
+.rad-pkg .cost{color:#0d7fd6;font-weight:800}
+.rad-c{width:20px;height:20px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;margin-right:8px}
+.rad-pkg.sel .rad-c{border-color:#0d7fd6}
+.rad-pkg.sel .rad-c::after{content:"";width:10px;height:10px;border-radius:50%;background:#0d7fd6}
+.qty{display:flex;align-items:center;border:1.5px solid #dbe5f0;border-radius:11px;overflow:hidden;background:#f7fafd}
+.qty button{width:40px;background:#e3f2fd;color:#0d47a1;border:none;font-size:19px;font-weight:900;padding:7px 0;margin:0;border-radius:0;cursor:pointer}
+.qty input{text-align:center;border:none;margin:0;background:transparent;font-weight:900}
+.banner{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;border-radius:15px;padding:14px;margin-bottom:12px;text-align:center}
+.banner .nm{font-size:20px;font-weight:900}
+.banner .bl{font-size:15px;font-weight:800;color:#d4f8e8;margin-top:4px}
+.debt-box{background:linear-gradient(135deg,#b71c1c,#d32f2f);color:#fff;border-radius:16px;padding:18px;text-align:center;margin-bottom:12px}
+.debt-box .v{font-size:28px;font-weight:900;margin:5px 0}
+.line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.line:last-child{border:none}
+.fab{position:fixed;bottom:78px;left:14px;background:linear-gradient(135deg,#087fb8,#063e70);color:#fff;border:none;border-radius:14px;padding:11px 16px;font-size:15px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer;z-index:90;border:1px solid #e4b85e;min-height:48px}
+.nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e3eaf2;display:flex;justify-content:space-around;padding:5px 0 max(5px,env(safe-area-inset-bottom));z-index:100;box-shadow:0 -3px 12px rgba(0,0,0,.06)}
+.nav-i{flex:1;text-align:center;font-size:11.5px;color:#5b6b7c;cursor:pointer;font-weight:800;padding:4px 0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nav-i .ic{font-size:19px;display:flex;align-items:center;justify-content:center;min-width:42px;min-height:30px;padding:3px 11px;border-radius:12px;margin-bottom:2px}
+.nav-i.on{color:#075b99}.nav-i.on .ic{background:#e5f1fa;color:#087fc2}
+.modal-bg{position:fixed;inset:0;background:rgba(8,20,36,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(4px)}
+.modal{background:#fff;border-radius:18px;padding:15px;width:100%;max-width:470px;max-height:88vh;overflow-y:auto;border:1px solid #d7b66f}
+.modal h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900;color:#082f57}
+#toast{position:fixed;top:10px;left:10px;right:10px;z-index:9999;padding:12px 15px;border-radius:12px;display:none;font-weight:800;text-align:center;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#offBar{position:fixed;bottom:84px;left:10px;right:10px;z-index:150;background:#062b50;border:1px solid #e4b85e;border-radius:13px;color:#f6d991;padding:11px;font-size:12px;font-weight:800;text-align:center;display:none}
+#receiptArea{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.nav,.fab,.no-print,#offBar,#toast,.modal-bg,.profile-bar{display:none!important}
+  body.printing *{visibility:hidden!important}
+  body.printing #receiptArea,body.printing #receiptArea *{visibility:visible!important}
+  body.printing #receiptArea{display:block!important;position:absolute;top:0;left:0;background:#fff}
+}
+/* SAFINET NAVY / ROYAL BLUE / GOLD */
+:root{--sn-navy:#062b50;--sn-navy2:#073d70;--sn-blue:#087fc2;--sn-blue2:#075b99;--sn-gold:#e4b85e;--sn-gold2:#f6d991;--sn-ice:#edf5fc;--sn-line:#cbdced;--sn-text:#102b45;--sn-muted:#647b91;--sn-shadow:0 7px 20px rgba(5,43,80,.11)}
+html,body{background:var(--sn-ice)!important;color:var(--sn-text)!important}
+body{background:radial-gradient(ellipse at 10% 0%,#dcecfb 0,transparent 38%),linear-gradient(180deg,#f5f9fd,#eaf3fb)!important}
+button,input,select,textarea{font-family:'Cairo','Tajawal',sans-serif}
+.topbar{background:linear-gradient(125deg,#041f3d 0%,#064b83 58%,#0879b7 100%)!important;color:#fff!important;border-bottom:2px solid var(--sn-gold)!important}
+.topbar .ttl{color:#fff!important;text-shadow:0 1px 2px #001b34}
+.topbar .ico{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
+.profile-bar{background:linear-gradient(120deg,#062c52,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid rgba(228,184,94,.8)!important;border-radius:19px!important;position:relative;overflow:hidden}
+.profile-bar:after{content:"";position:absolute;left:-25px;bottom:-31px;width:170px;height:58px;border-top:3px solid var(--sn-gold);border-radius:50%;transform:rotate(-9deg);opacity:.9;pointer-events:none}
+.profile-bar .pname,.profile-bar .pmeta{color:#fff!important;position:relative;z-index:1}
+.profile-bar .pname{font-size:15px!important;font-weight:900}
+.profile-bar .pmeta{opacity:.86}
+.profile-bar button{position:relative;z-index:2;background:linear-gradient(135deg,#f7d98f,#d7a94e)!important;color:#18334b!important;border:0!important;border-radius:20px!important}
+.card,.card-b,.sp,.pkg,.agent-res,.rad-pkg,.modal{background:linear-gradient(150deg,#fff,#f2f7fc)!important;border:1px solid #c9d9e9!important;border-radius:18px!important;box-shadow:0 5px 15px rgba(4,47,83,.09)!important}
+.card{padding:16px!important}
+.card-b{padding:13px!important}
+.section,h1,h2,h3,h4{color:#082f57!important}
+.sub,.pmeta{color:#637b92}
+input,select,textarea,.field,.search{background:#f7fbff!important;border:1px solid #bfd1e3!important;color:#102e4c!important;border-radius:13px!important}
+input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within{border-color:#1387c5!important;box-shadow:0 0 0 3px rgba(8,127,194,.12)!important}
+.field input,.search input{background:transparent!important;border:0!important}
+.field .lead{color:#075b99!important}
+.btn{background:linear-gradient(135deg,#087fb8,#064b82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important}
+.btn.g{background:linear-gradient(135deg,#16a765,#087b50)!important}
+.btn.r{background:linear-gradient(135deg,#d94b51,#a92635)!important}
+.btn.o{background:linear-gradient(135deg,#f0bd5b,#c98c2d)!important;color:#16334e!important}
+.btn.gr{background:#e5edf5!important;color:#27445e!important;box-shadow:none!important}
+.btn.ol{background:#fff!important;color:#075b99!important;border:1.5px solid #1683bd!important;box-shadow:none!important}
+.mini.pri{background:linear-gradient(135deg,#087fb8,#064b82)!important;color:#fff!important}
+.act{color:#075b99!important}
+#loginScreen{min-height:100vh;background:linear-gradient(150deg,#eaf4fc 0%,#fff 50%,#e8f2fb 100%)!important;position:relative;isolation:isolate;overflow:hidden}
+#loginScreen:before{content:"";position:absolute;z-index:-1;top:-120px;left:-100px;width:330px;height:250px;border:2px solid rgba(8,127,194,.16);border-radius:48%;transform:rotate(-18deg);box-shadow:0 14px 0 -12px rgba(228,184,94,.9),0 28px 0 -24px rgba(8,127,194,.5)}
+#loginScreen:after{content:"";position:absolute;z-index:-1;bottom:-120px;right:-100px;width:360px;height:210px;border-top:3px solid var(--sn-gold);border-radius:50%;transform:rotate(-12deg);box-shadow:0 -12px 0 -9px #087fc2}
+#loginScreen .auth{max-width:470px;padding:24px 16px 35px}
+#loginScreen .logo{width:106px;height:86px;margin:4px auto 7px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
+#loginScreen .logo svg{width:100%;height:100%;overflow:visible}
+#loginScreen .logo svg path{fill:none;stroke:#0785c6;stroke-width:7;stroke-linecap:round}
+#loginScreen .logo svg path.gold{stroke:#e4b85e;stroke-width:4}
+#loginScreen .logo svg circle{fill:#087fb8}
+#loginScreen .auth h1{font-size:30px!important;color:#082f57!important;margin:0!important}
+#loginScreen .brand-en{font-family:'Cairo','Tajawal',sans-serif;font-size:22px;font-weight:900;color:#0a3158;text-align:center;direction:ltr;margin-top:-2px;margin-bottom:7px}
+#loginScreen .brand-tagline{color:#536d85!important;font-weight:700;margin-bottom:14px!important}
+#loginScreen .auth>.card{margin-top:12px!important;padding:21px 18px!important;border:1px solid #c5d8e9!important;border-radius:22px!important;background:rgba(255,255,255,.92)!important;box-shadow:0 14px 35px rgba(5,47,83,.12)!important}
+#loginScreen .auth>.card h2{color:#082f57!important;font-size:22px!important}
+#loginScreen .auth .links{color:#075b99!important}
+#loginScreen #btnLogin{background:linear-gradient(135deg,#087fb8,#063e70)!important;color:#fff!important;min-height:50px!important;border-radius:13px!important}
+.pkg{border:1px solid #bfd2e4!important;border-radius:17px!important}
+.pkg h4,.sp-name,.rad-pkg .nm{color:#082f57!important}
+.bdg.bb{background:#e3effa!important;color:#075b99!important}
+.bdg.bg,.bon,.pill.ok{background:#e4f5eb!important;color:#087b50!important}
+.bdg.br{background:#fbe8e9!important;color:#b72e3c!important}
+.bdg.binfo{background:#e3effa!important;color:#075b99!important}
+.rad-pkg.sel{border:2px solid #087fc2!important;background:#edf7ff!important}
+.rad-pkg.sel .rad-c{border-color:#087fc2!important}
+.rad-pkg.sel .rad-c:after{background:#087fc2!important}
+.rad-pkg .cost{color:#0875b1!important}
+.banner,#sBanner{background:linear-gradient(125deg,#052b50,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid var(--sn-gold)!important;border-radius:18px!important}
+.banner .nm,.banner .bl{color:#fff!important}
+#wTotal{background:linear-gradient(125deg,#052b50,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid var(--sn-gold)!important;border-radius:18px!important}
+#sTot{background:#eaf4fc!important;border:1px solid #c7d9e9!important;color:#082f57!important}
+.stat{background:linear-gradient(145deg,#fff,#edf5fc)!important;border:1px solid #cbdced!important;border-right:4px solid #087fc2!important;border-radius:17px!important}
+.stat.w{border-right-color:#e0ad4f!important}.stat.g{border-right-color:#20a36b!important}.stat.m{border-right-color:#8d78c4!important}
+.stat b{color:#082f57!important}
+.nav{background:rgba(255,255,255,.97)!important;border-top:1px solid #c9d9e9!important}
+.nav-i{color:#5f7489!important}
+.nav-i .ic{color:#143c60!important}
+.nav-i.on{color:#075b99!important}
+.nav-i.on .ic{background:#e5f1fa!important;color:#087fc2!important}
+.fab{background:linear-gradient(135deg,#087fb8,#063e70)!important;color:#fff!important;border:1px solid var(--sn-gold)!important}
+.modal{border:1px solid #d7b66f!important}
+.modal h3{color:#082f57!important}
+#offBar{background:#062b50!important;border:1px solid #e4b85e!important;color:#f6d991!important}
+#toast{border-radius:14px!important}
+</style>
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <section id="authView" class="auth-view">
-      <div class="auth-brand">
-        <div class="brand-mark">ص</div>
-        <div><strong>صافي نت</strong><span>SAFINET · إدارة ذكية للشبكات</span></div>
-      </div>
-      <div class="auth-card">
-        <div class="eyebrow">مرحباً بعودتك</div>
-        <h1>تسجيل الدخول</h1>
-        <p class="muted">أدخل بريدك الإلكتروني وكلمة المرور للمتابعة.</p>
-        <form id="loginForm" class="form-stack">
-          <label>البريد الإلكتروني<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
-          <label>كلمة المرور<input id="loginPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="••••••••"></label>
-          <button class="btn btn-primary btn-wide" type="submit">دخول إلى النظام <span>←</span></button>
-        </form>
-        <button id="showSignup" class="btn btn-outline btn-wide" type="button">إنشاء حساب جديد</button>
-        <form id="claimForm" class="form-stack hidden">
-          <div class="callout">حسابك بانتظار اعتماد الإدارة. إذا كان لديك حساب قديم، أدخل رقم الهاتف المسجل فيه لربطه بعد تأكيد البريد الإلكتروني.</div>
-          <label>رقم الهاتف في الحساب القديم<input name="phone" required inputmode="tel" placeholder="رقم الهاتف السابق"></label>
-          <button class="btn btn-primary btn-wide" type="submit">ربط حسابي القديم</button>
-          <button id="claimLogout" class="btn btn-outline btn-wide" type="button">تسجيل الخروج</button>
-          <p class="inline-note">إذا لم يكن لديك حساب قديم، اترك الطلب بانتظار اعتماد الإدارة.</p>
-        </form>
-        <form id="signupForm" class="form-stack hidden">
-          <label>الاسم الكامل<input name="full_name" required autocomplete="name"></label>
-          <label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email"></label>
-          <label>رقم الهاتف<input name="phone" inputmode="tel" placeholder="+967"></label>
-          <label>نوع الحساب<select name="role"><option value="agent">وكيل</option><option value="pos">نقطة بيع</option></select></label>
-          <label>المحافظة<input name="governorate"></label>
-          <label>المدينة<input name="city"></label>
-          <label>المنطقة / المديرية<input name="district"></label>
-          <label>العنوان التفصيلي<input name="address"></label>
-          <label>كلمة المرور<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
-          <button class="btn btn-primary btn-wide" type="submit">إرسال طلب إنشاء الحساب</button>
-          <button id="showLogin" class="btn btn-outline btn-wide" type="button">العودة لتسجيل الدخول</button>
-        </form>
-        <div class="auth-divider"><span>أو جرّب الواجهة</span></div>
-        <div class="demo-actions">
-          <button class="btn btn-soft" data-demo-role="admin">دخول تجريبي · الإدارة</button>
-          <button class="btn btn-soft" data-demo-role="agent">دخول تجريبي · الوكيل</button>
-          <button class="btn btn-soft" data-demo-role="pos">دخول تجريبي · نقطة البيع</button>
-        </div>
-        <p id="authMessage" class="form-message" role="status"></p>
-        <p class="auth-note">الوضع التجريبي يستخدم بيانات توضيحية محلية ولا ينفذ عمليات مالية حقيقية.</p>
-      </div>
-      <footer class="auth-footer">جميع الحقوق محفوظة م/شاجع الهاملي</footer>
-    </section>
+<div id="offBar">📴 لا يوجد اتصال — يمكنك التصفح فقط، والبيع والإجراءات تتطلب اتصالاً</div>
+<div id="toast"></div>
+<div id="receiptArea"></div>
 
-    <div id="workspace" class="workspace hidden">
-      <aside class="sidebar">
-        <div class="sidebar-brand"><div class="brand-mark small">ص</div><div><b>صافي نت</b><small>SAFINET</small></div></div>
-        <div class="workspace-label">القائمة الرئيسية</div>
-        <nav id="sideNav" class="side-nav" aria-label="القائمة الرئيسية"></nav>
-        <div class="sidebar-bottom">
-          <div class="support-card"><span class="support-icon">؟</span><div><b>تحتاج مساعدة؟</b><a href="tel:772414919">772414919</a></div></div>
-          <button id="logoutBtn" class="logout-btn">↪ تسجيل الخروج</button>
-          <small class="copyright">جميع الحقوق محفوظة م/شاجع الهاملي</small>
-        </div>
-      </aside>
-
-      <main class="main-area">
-        <header class="topbar">
-          <div class="topbar-title"><button id="mobileMenu" class="icon-btn mobile-only" aria-label="القائمة">☰</button><div><span id="pageEyebrow" class="eyebrow">لوحة التحكم</span><h1 id="pageTitle">نظرة عامة</h1></div></div>
-          <div class="topbar-actions"><div id="connectionPill" class="connection-pill"><i></i><span>وضع تجريبي</span></div><button class="icon-btn" id="refreshBtn" title="تحديث">↻</button><div class="user-chip"><div id="avatar" class="avatar">م</div><div><b id="userName">مستخدم</b><small id="userRole">الإدارة</small></div></div></div>
-        </header>
-        <div id="pageContent" class="page-content" tabindex="-1"></div>
-      </main>
-      <nav id="mobileNav" class="mobile-nav" aria-label="التنقل"></nav>
+<!-- تسجيل الدخول -->
+<div id="loginScreen" class="screen" style="display:block">
+  <div class="auth">
+    <div class="logo" aria-label="SafiNet"><svg viewBox="0 0 100 74" role="img" aria-hidden="true"><path d="M14 28C34 8 66 8 86 28"/><path d="M25 40C39 27 61 27 75 40"/><path d="M38 52C45 46 55 46 62 52"/><circle cx="50" cy="63" r="4"/><path class="gold" d="M12 65C31 76 68 77 89 59"/></svg></div>
+    <h1>صافي نت</h1>
+    <div class="brand-en">SafiNet</div>
+    <div class="sub brand-tagline" style="text-align:center;margin-bottom:14px">نظام إدارة وبيع الكروت والشبكات</div>
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:20px;font-weight:900">تسجيل الدخول</h2>
+      <div class="sub">أدخل بريدك الإلكتروني وكلمة المرور للمتابعة</div>
+      <label class="lbl">البريد الإلكتروني</label>
+      <div class="field"><span class="lead">@</span><input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
+      <label class="lbl">كلمة المرور</label>
+      <div class="field"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور هنا"><button type="button" style="background:none;border:none;font-size:17px;cursor:pointer" onclick="togglePass('loginPassword',this)">👁️</button></div>
+      <div class="links"><span onclick="openResetPassword()">نسيت كلمة المرور؟</span><span onclick="show('registerScreen')">إنشاء حساب جديد</span></div>
+      <button id="btnLogin" class="btn" onclick="doLogin()">دخول ➜</button>
     </div>
-    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-    <dialog id="actionDialog" class="action-dialog"><div id="dialogContent"></div></dialog>
   </div>
-  <script type="module" src="./js/app.js"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</div>
+
+<!-- إعادة تعيين كلمة المرور -->
+<div id="resetScreen" class="screen">
+  <div class="topbar"><div class="ico" onclick="show('loginScreen')">→</div><div class="ttl">استعادة كلمة المرور</div><div style="width:38px"></div></div>
+  <div class="auth">
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:20px;font-weight:900">استعادة كلمة المرور</h2>
+      <div class="sub">أدخل بريدك المسجل. سنرسل رابطاً آمناً لتعيين كلمة مرور جديدة.</div>
+      <label class="lbl">البريد الإلكتروني</label>
+      <div class="field"><span class="lead">@</span><input id="resetEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <button id="btnReset" class="btn" onclick="doResetPassword()">إرسال رابط الاستعادة</button>
+      <button class="btn gr" onclick="show('loginScreen')">العودة للدخول</button>
+      <div class="sub" id="resetNote" style="text-align:center;margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- إنشاء حساب -->
+<div id="registerScreen" class="screen">
+  <div class="topbar"><div class="ico" onclick="show('loginScreen')">→</div><div class="ttl">إنشاء حساب</div><div style="width:38px"></div></div>
+  <div class="auth">
+    <div class="card">
+      <div class="lbl" style="margin-top:0">اختر نوع الحساب</div>
+      <div class="seg2">
+        <button id="rAgent" class="on" onclick="setRole('agent')">✓ وكيل</button>
+        <button id="rSeller" onclick="setRole('pos')">🏪 نقطة بيع</button>
+      </div>
+      <label class="lbl">الاسم</label>
+      <div class="field"><span class="lead">👤</span><input id="regName" placeholder="الاسم الكامل أو اسم المحل" autocomplete="name"></div>
+      <label class="lbl">البريد الإلكتروني</label>
+      <div class="field"><span class="lead">@</span><input id="regEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
+      <label class="lbl">رقم الهاتف</label>
+      <div class="field"><span class="lead">🇾🇪 +967</span><input id="regPhone" type="tel" inputmode="numeric" placeholder="7XXXXXXXX" maxlength="12"></div>
+      <label class="lbl">المدينة / المحافظة *</label>
+      <select id="regCity"><option value="">اختر مدينتك</option></select>
+      <label class="lbl">المنطقة / المديرية</label>
+      <div class="field"><span class="lead">📍</span><input id="regDistrict" placeholder="المنطقة"></div>
+      <label class="lbl">العنوان</label>
+      <div class="field"><span class="lead">🏠</span><input id="regAddress" placeholder="الحي / الشارع / أقرب معلم"></div>
+      <label class="lbl">كلمة المرور (8 أحرف على الأقل)</label>
+      <div class="field"><input id="regPassword" type="password" autocomplete="new-password" placeholder="••••••••"><button type="button" style="background:none;border:none;font-size:17px;cursor:pointer" onclick="togglePass('regPassword',this)">👁️</button></div>
+      <button id="btnRegister" class="btn" onclick="doRegister()">إنشاء الحساب</button>
+      <div class="sub" id="regNote" style="text-align:center;margin-top:6px"></div>
+      <div class="links" style="justify-content:center"><span onclick="show('loginScreen')">لديك حساب؟ سجل الدخول</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- انتظار الموافقة -->
+<div id="pendingScreen" class="screen">
+  <div class="auth" style="padding-top:60px;text-align:center">
+    <div class="card">
+      <div style="font-size:50px">⏳</div>
+      <h2 style="margin:6px 0">طلبك قيد المراجعة</h2>
+      <div class="sub" id="pendingText"></div>
+      <button class="btn" onclick="refreshPending()">🔄 تحديث الحالة</button>
+      <button class="btn gr" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة الإدارة -->
+<div id="ownerScreen" class="screen">
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="ownerTtl">لوحة الإدارة</div>
+    <div class="ico" onclick="loadOwner()">🔄</div>
+  </div>
+  <div id="ownerBar" class="profile-bar"></div>
+  <div class="wrap">
+    <div id="ownerStats" class="stats"></div>
+    <div id="oTab-agents">
+      <div class="search"><span>🔍</span><input id="oSearchA" placeholder="بحث عن وكيل بالاسم/الجوال/المدينة..." oninput="renderOAgents()"></div>
+      <div id="oAgentsList"></div>
+    </div>
+    <div id="oTab-sellers" style="display:none">
+      <div class="search"><span>🔍</span><input id="oSearchS" placeholder="بحث عن نقطة بيع بالاسم/الجوال/المدينة..." oninput="renderOSellers()"></div>
+      <div id="oSellersList"></div>
+    </div>
+    <div id="oTab-approvals" style="display:none">
+      <div id="oApprovals"></div>
+    </div>
+    <div id="oTab-reports" style="display:none">
+      <div class="card">
+        <h3 style="margin-top:0">📊 تقارير المنصة</h3>
+        <div id="oReports"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">⚙️ إعدادات العمولة</h3>
+        <div class="row">
+          <div><label class="lbl">نسبة العمولة %</label><input id="oCommission" type="number" min="0" max="30" step="0.01" value="5"></div>
+          <div><label class="lbl">السبب</label><input id="oCommissionReason" placeholder="سبب التعديل"></div>
+        </div>
+        <button class="btn g" onclick="saveCommission()">💾 حفظ النسبة</button>
+        <div class="sub" id="oCommissionNote" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-i on" id="on-agents" onclick="ownerTab('agents')"><span class="ic">👥</span>الوكلاء</div>
+    <div class="nav-i" id="on-sellers" onclick="ownerTab('sellers')"><span class="ic">🏪</span>نقاط البيع</div>
+    <div class="nav-i" id="on-approvals" onclick="ownerTab('approvals')"><span class="ic">✅</span>الاعتمادات</div>
+    <div class="nav-i" id="on-reports" onclick="ownerTab('reports')"><span class="ic">📊</span>التقارير</div>
+  </div>
+</div>
+
+<!-- واجهة الوكيل -->
+<div id="agentScreen" class="screen">
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="aTtl">الباقات والكرت</div>
+    <div class="ico" onclick="syncNow()">🔄</div>
+  </div>
+  <div id="agentBar" class="profile-bar"></div>
+  <div id="aTab-packages">
+    <div id="alertBar" style="background:#ffebee;color:#b71c1c;padding:9px 12px;font-size:12.5px;font-weight:800;display:none"></div>
+    <div style="background:linear-gradient(135deg,#087fb8,#063e70);color:#fff;padding:13px;text-align:center;font-weight:800;font-size:17px;cursor:pointer;margin:11px;border-radius:14px;border:1px solid #e4b85e" onclick="openPromo()">🎁 العروض والمميزات ←</div>
+    <div class="wrap" id="pkgsList"></div>
+  </div>
+  <div id="aTab-sellers" class="wrap" style="display:none">
+    <h2 style="font-size:19px;font-weight:900;margin:4px 0 10px">نقاط البيع والأرصدة 🏪</h2>
+    <div class="search"><span>🔍</span><input id="aSearchS" placeholder="بحث بالاسم أو المدينة أو الجوال..." oninput="renderASellers()"></div>
+    <div id="reqsBox" style="display:none"></div>
+    <div id="aSellersList"></div>
+    <div class="card" style="margin-top:12px">
+      <h4 style="margin:0 0 4px">🔎 بحث وإضافة نقطة بيع</h4>
+      <div class="sub" style="margin-bottom:6px">ابحث عن نقطة بيع مسجلة في التطبيق بالاسم أو الجوال أو المدينة أو العنوان لإضافتها لقائمتك.</div>
+      <div class="search"><span>🔍</span><input id="aFindSeller" placeholder="اسم المحل أو الجوال..." oninput="renderFindSellers()"></div>
+      <div id="aFindResults"></div>
+    </div>
+  </div>
+  <div id="aTab-stmt" class="wrap" style="display:none">
+    <div style="background:linear-gradient(135deg,#087fb8,#063e70);color:#fff;padding:12px;border-radius:0 0 14px 14px;display:flex;justify-content:space-between;font-weight:800;margin:-12px -12px 12px"><span id="stmtTtl">كشف حساب</span><span style="cursor:pointer" onclick="agentTab('sellers')">→</span></div>
+    <div id="stmtBody"></div>
+  </div>
+  <div id="aTab-wallet" class="wrap" style="display:none">
+    <div id="aWalletTotal" style="background:linear-gradient(125deg,#052b50,#075b96 68%,#087eae);color:#fff;border:1px solid #e4b85e;border-radius:18px;padding:18px;text-align:center;margin-bottom:12px"></div>
+    <div class="card"><h3 style="margin-top:0">📜 آخر الحركات</h3><div id="aLedger"></div></div>
+  </div>
+  <div id="aTab-reports" class="wrap" style="display:none">
+    <div class="card"><h3 style="margin-top:0">📊 ملخص</h3><div id="aReports"></div></div>
+    <div class="card">
+      <h3 style="margin-top:0">📋 سجل رفع الكروت</h3>
+      <div id="aUploadsSummary"></div>
+      <div id="aUploadsLog" style="margin-top:8px;max-height:50vh;overflow-y:auto"></div>
+    </div>
+  </div>
+  <button class="fab" id="fabPkg" onclick="openPkg()">+ باقة جديدة</button>
+  <div class="nav">
+    <div class="nav-i on" id="an-packages" onclick="agentTab('packages')"><span class="ic">📦</span>الباقات</div>
+    <div class="nav-i" id="an-sellers" onclick="agentTab('sellers')"><span class="ic">🏪</span>نقاط البيع</div>
+    <div class="nav-i" id="an-wallet" onclick="agentTab('wallet')"><span class="ic">👛</span>خزينتي</div>
+    <div class="nav-i" id="an-reports" onclick="agentTab('reports')"><span class="ic">📊</span>التقارير</div>
+  </div>
+</div>
+
+<!-- واجهة نقطة البيع -->
+<div id="sellerScreen" class="screen">
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="sTtl">بيع الكروت</div>
+    <div class="ico" onclick="syncNow()">🔄</div>
+  </div>
+  <div id="sellerBar" class="profile-bar"></div>
+  <div id="sTab-sell" class="wrap">
+    <div id="offNote" style="background:#fff8e1;color:#8a6d00;border:1px solid #ffe082;border-radius:11px;padding:8px 11px;font-size:12px;font-weight:800;margin-bottom:9px;display:none">📴 وضع بدون إنترنت — البيع يتطلب اتصالاً</div>
+    <select id="sAgentSel" onchange="onAgentSel()" style="margin-bottom:9px"></select>
+    <div id="sBanner" class="banner" style="display:none"></div>
+    <h3 style="margin:6px 0">1. اختر الباقة</h3>
+    <div id="sPkgsList"></div>
+    <h3 style="margin:12px 0 5px">2. تفاصيل البيع</h3>
+    <div class="card-b">
+      <div class="row">
+        <div><div class="sub">الكمية</div><div class="qty"><button type="button" onclick="chQty(-1)">−</button><input id="qty" type="number" value="1" min="1" max="500" onchange="updTot()"><button type="button" onclick="chQty(1)">+</button></div></div>
+        <div><div class="sub">جوال المشتري</div><input id="cphone" placeholder="7XXXXXXX" type="tel" style="margin-top:4px"></div>
+      </div>
+      <div class="sub" style="margin-top:8px;font-weight:800">طريقة إرسال/طباعة الكرت:</div>
+      <div class="seg2" style="margin-bottom:4px">
+        <button type="button" id="smWA" class="on" onclick="setSendMode('whatsapp')">واتساب</button>
+        <button type="button" id="smSMS" onclick="setSendMode('sms')">SMS</button>
+        <button type="button" id="smPrint" onclick="setSendMode('print')">🖨 طباعة</button>
+      </div>
+      <div id="sTot" class="sub" style="margin:9px 0;font-weight:800;color:#082f57;padding:9px;border-radius:11px"></div>
+      <button id="btnSell" class="btn g" onclick="sell()">✓ تنفيذ عملية البيع</button>
+    </div>
+  </div>
+  <div id="sTab-wallet" class="wrap" style="display:none">
+    <div id="wTotal" style="color:#fff;border-radius:16px;padding:18px;text-align:center;margin-bottom:12px"></div>
+    <h3>الأرصدة حسب الوكيل</h3>
+    <div id="wAgents"></div>
+    <div class="card"><h4 style="margin-top:0">📜 آخر العمليات</h4><div id="wTx"></div></div>
+  </div>
+  <div id="sTab-reports" class="wrap" style="display:none">
+    <div class="card"><h3 style="margin-top:0">📊 تقرير مبيعاتي</h3><div id="sReports"></div></div>
+  </div>
+  <div class="nav">
+    <div class="nav-i on" id="sn-sell" onclick="sellerTab('sell')"><span class="ic">🛒</span>بيع الكروت</div>
+    <div class="nav-i" id="sn-wallet" onclick="sellerTab('wallet')"><span class="ic">👛</span>محفظتي</div>
+    <div class="nav-i" id="sn-reports" onclick="sellerTab('reports')"><span class="ic">📊</span>التقارير</div>
+  </div>
+</div>
+
+<!-- النوافذ -->
+<div id="pkgModal" class="modal-bg"><div class="modal">
+  <h3 id="pkgMTitle">➕ باقة جديدة</h3>
+  <input type="hidden" id="ePkgId">
+  <input id="pName" placeholder="اسم الباقة">
+  <div class="row"><input id="pCust" type="text" inputmode="decimal" placeholder="سعر الزبون"><input id="pSell" type="text" inputmode="decimal" placeholder="سعر البقالة"></div>
+  <button class="btn g" id="btnSavePkg" onclick="savePkg()">💾 حفظ الباقة</button>
+  <button class="btn gr" onclick="closeM('pkgModal')">إلغاء</button>
+</div></div>
+
+<div id="upModal" class="modal-bg"><div class="modal">
+  <h3>🎫 رفع كروت</h3>
+  <div class="sub" id="upPkgName" style="font-weight:800;color:#087fc2"></div>
+  <input type="hidden" id="upPkgId">
+  <input type="file" id="cardFile" accept=".pdf,.txt,.csv,.xlsx,.xls,text/plain,application/pdf" onchange="readCardFile(event)">
+  <div class="sub">يدعم PDF / TXT / CSV / Excel أو الكتابة اليدوية (كود في كل سطر)</div>
+  <textarea id="codes" rows="5" placeholder="أكواد الكروت..." oninput="previewCardCodes()"></textarea>
+  <div id="cardsPreview" class="sub" style="background:#eef7ff;border:1px solid #cfe5fa;border-radius:10px;padding:9px;margin:7px 0">أدخل الأكواد أو اختر ملفاً لمعاينة العدد والتكرار قبل الحفظ.</div>
+  <button class="btn g" onclick="upCards()">رفع الأكواد بعد المعاينة</button>
+  <button class="btn gr" onclick="closeM('upModal')">إغلاق</button>
+</div></div>
+
+<div id="cardsModal" class="modal-bg"><div class="modal">
+  <h3 id="cardsTtl">📦 كروت الباقة</h3>
+  <div id="cardsBody" style="max-height:50vh;overflow-y:auto"></div>
+  <button class="btn gr" onclick="closeM('cardsModal')">إغلاق</button>
+</div></div>
+
+<div id="promoModal" class="modal-bg"><div class="modal">
+  <h3>🎁 العروض والمميزات</h3>
+  <div class="card-b"><h4 style="margin-top:0">🛒 كرت عليك وكرت علينا</h4><div class="sub">عند شراء أي كرت يحصل المشتري على كرت هدية من الباقة المحددة (1+1 أو 1+2).</div><div id="instList"></div><button class="btn g" onclick="saveInstant()">💾 حفظ الإهداء</button></div>
+  <button class="btn gr" onclick="closeM('promoModal')">إغلاق</button>
+</div></div>
+
+<div id="depModal" class="modal-bg"><div class="modal">
+  <h3>💰 إيداع رصيد لنقطة البيع</h3>
+  <div class="sub" id="depName" style="font-weight:800;color:#087fc2;margin-bottom:6px"></div>
+  <input type="hidden" id="depSid">
+  <input id="depAmt" type="text" inputmode="decimal" placeholder="المبلغ (ريال)">
+  <button class="btn g" onclick="submitDep('deposit_cash')">💵 إيداع كاش (بدون مديونية)</button>
+  <button class="btn o" onclick="submitDep('deposit_deferred')">📝 إيداع آجل (رصيد + مديونية)</button>
+  <button class="btn gr" onclick="closeM('depModal')">إلغاء</button>
+</div></div>
+
+<div id="settingsModal" class="modal-bg"><div class="modal">
+  <h3>⚙️ إعدادات الحساب والطابعة</h3>
+  <div class="sub" id="setNote"></div>
+  <label class="lbl">الاسم</label><input id="setName" disabled>
+  <label class="lbl">رقم الهاتف</label><input id="setPhone" type="tel" inputmode="numeric">
+  <hr style="margin:12px 0;border:none;border-top:1px solid #e3eaf2">
+  <h4 style="margin:0 0 4px">🖨 الطابعة الحرارية</h4>
+  <div class="sub">الطابعة الافتراضية: Xprinter XP-P326B.</div>
+  <label class="lbl">اسم الطابعة</label><input id="prName" placeholder="Xprinter XP-P326B">
+  <label class="lbl">عرض الطباعة</label>
+  <select id="prWidth"><option value="58">58mm</option><option value="72" selected>72mm — XP-P326B</option><option value="80">80mm</option></select>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800"><input type="checkbox" id="prAuto" style="width:20px;height:20px;margin:0"> طباعة الإيصال تلقائياً بعد البيع</label>
+  <button class="btn g" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+  <button class="btn ol" onclick="testPrint()">🖨 اختبار الطباعة</button>
+  <button class="btn ol" onclick="closeM('settingsModal');openDevices()">📱 إدارة الأجهزة</button>
+  <button class="btn gr" onclick="closeM('settingsModal')">إلغاء</button>
+</div></div>
+
+<div id="devicesModal" class="modal-bg"><div class="modal">
+  <h3>📱 أجهزة نقطة البيع</h3>
+  <div class="sub">الحد الأقصى: 5 أجهزة نشطة. يمكنك تسجيل خروج أي جهاز آخر عن بُعد.</div>
+  <div id="devicesList" style="margin:10px 0;max-height:50vh;overflow-y:auto"></div>
+  <button class="btn gr" onclick="closeM('devicesModal')">إغلاق</button>
+</div></div>
+
+<script type="module" src="./app.js"></script>
 </body>
 </html>
