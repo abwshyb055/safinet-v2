@@ -112,6 +112,7 @@ begin
        or coalesce(v_existing.customer_phone,'')<>coalesce(nullif(trim(p_customer_phone),''),'') then
       raise exception 'مفتاح منع التكرار مرتبط ببيانات بيع مختلفة';
     end if;
+    if v_existing.status<>'completed' then raise exception 'هذه العملية ملغاة أو غير مكتملة؛ لا يمكن إعادة تسليم أكوادها'; end if;
     return jsonb_build_object('sale_id',v_existing.id,'status',v_existing.status,'quantity',v_existing.quantity,
     'bonus_quantity',v_existing.bonus_quantity,'total_amount',v_existing.total_amount,'commission_rate',v_existing.commission_rate,
     'commission_amount',v_existing.commission_amount,'paid_card_codes',(select coalesce(jsonb_agg(c.code order by c.created_at,c.id),'[]'::jsonb) from public.sale_cards sc join public.cards c on c.id=sc.card_id where sc.sale_id=v_existing.id and sc.card_role='paid'),
@@ -162,6 +163,7 @@ begin
   v_total:=round(v_price*p_quantity,2);
   if v_balance<v_total then raise exception 'الرصيد غير كافٍ في نقطة البيع'; end if;
   select rate into v_rate from public.commission_settings where singleton=true;
+  if v_rate is null or v_rate<0 or v_rate>100 then raise exception 'إعداد نسبة عمولة الإدارة غير موجود أو غير صحيح'; end if;
   v_commission:=round(v_total*v_rate/100,2); v_net:=v_total;
 
   select array_agg(id order by created_at,id),array_agg(code order by created_at,id) into v_paid_ids,v_paid_codes
