@@ -13,6 +13,10 @@ checks=[
  ("delivery attempts are not readable by authenticated users","alter table public.delivery_attempts enable row level security" in sql and " on public.delivery_attempts" not in sql),
  ("function does not return codes","'delivery_id'" in sql and "paid_card_codes" not in sql and "bonus_card_codes" not in sql and "card_codes" not in sql),
  ("request function is not public-executable","revoke all on function public.request_customer_delivery(uuid,text,uuid) from public" in sql),
+ ("one active delivery per sale/channel","customer_deliveries_one_live_per_sale_channel" in sql and "where status in ('pending','processing','queued','sent')" in sql),
+ ("requests for one sale are serialized","pg_advisory_xact_lock(hashtextextended(p_sale_id::text,2))" in sql),
+ ("existing live request is reused","يوجد طلب تسليم قائم لهذه العملية" in sql),
+ ("clients cannot directly mutate delivery records","revoke all on public.customer_deliveries from anon,authenticated" in sql and "revoke all on public.delivery_attempts from anon,authenticated" in sql),
 ]
 print("SafiNet customer-delivery queue static review")
 for label,ok in checks: print(("PASS" if ok else "FAIL")+": "+label)
