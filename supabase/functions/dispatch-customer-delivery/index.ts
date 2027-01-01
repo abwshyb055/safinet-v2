@@ -15,13 +15,25 @@ async function rpc(name: string, args: Record<string, unknown>) {
   return body;
 }
 
+function constantTimeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const missing = required.filter((key) => !env(key));
   if (missing.length) return json({ error: "worker_not_configured", missing }, 503);
+  const suppliedSecret = request.headers.get("x-safinet-worker-secret") ?? "";
+  if (!constantTimeEqual(suppliedSecret, env("DELIVERY_WORKER_SECRET"))) {
+    return json({ error: "unauthorized" }, 401);
+  }
 
   let deliveryId = "";
   let attemptNo = 0;
+  let providerAccepted = false;
   try {
     const input = await request.json();
     deliveryId = typeof input?.delivery_id === "string" ? input.delivery_id : "";
@@ -79,6 +91,7 @@ Deno.serve(async (request) => {
       await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "failed", p_provider_reference: null, p_error_code: "provider_missing_message_id" });
       return json({ status: "failed", error_code: "provider_missing_message_id" }, 502);
     }
+    providerAccepted = true;
     providerAccepted = true;
     await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "sent", p_provider_reference: providerReference, p_error_code: null });
     return json({ status: "sent", delivery_id: deliveryId });
