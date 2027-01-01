@@ -33,7 +33,7 @@ begin
     update public.customer_deliveries
       set status='cancelled',updated_at=now(),last_error_code='sale_not_completed'
       where id=v_delivery.id;
-    raise exception 'عملية البيع ملغاة أو غير مكتملة';
+    return jsonb_build_object('delivery_id',v_delivery.id,'status','cancelled','reason','sale_not_completed');
   end if;
 
   v_attempt:=v_delivery.attempts+1;
@@ -70,7 +70,7 @@ begin
   if coalesce(auth.role(),'')<>'service_role' then
     raise exception 'خدمة التسليم الداخلية فقط';
   end if;
-  if p_status not in ('sent','failed') then
+  if p_status is distinct from 'sent' and p_status is distinct from 'failed' then
     raise exception 'نتيجة محاولة التسليم غير صالحة';
   end if;
   if p_attempt_no is null or p_attempt_no<1 then
