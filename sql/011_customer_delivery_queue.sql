@@ -71,7 +71,7 @@ begin
   end if;
   select role into v_role from public.profiles where id=v_user;
   if v_role<>'pos' then raise exception 'طلب التسليم متاح لنقطة البيع فقط'; end if;
-  if p_channel<>'whatsapp' then raise exception 'قناة التسليم غير مدعومة حالياً'; end if;
+  if p_channel is distinct from 'whatsapp' then raise exception 'قناة التسليم غير مدعومة حالياً'; end if;
   if p_sale_id is null or p_idempotency_key is null then
     raise exception 'بيانات طلب التسليم غير مكتملة';
   end if;
