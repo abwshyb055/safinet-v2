@@ -6,7 +6,7 @@ checks=[
  ("JWT verification enabled", "[functions.dispatch-customer-delivery]" in config and "verify_jwt = true" in config),
  ("requires private worker secret", '"DELIVERY_WORKER_SECRET"' in worker and 'x-safinet-worker-secret' in worker),
  ("rejects missing or incorrect secret", 'return json({ error: "unauthorized" }, 401)' in worker),
- ("uses constant-time secret comparison", "constantTimeEqual" in worker),
+ ("uses constant-time secret comparison", "constantTimeEqual" in worker and "mismatch |= " in worker),
  ("claims before loading payload", worker.index('rpc("claim_customer_delivery"') < worker.index('rpc("get_customer_delivery_payload"')),
  ("does not expose card codes in response or logs", "console.log" not in worker and 'paid_codes:' not in worker and 'bonus_codes:' not in worker),
  ("tracks provider acceptance before final database update", worker.index("providerAccepted = true") < worker.index('p_status: "sent"')),
