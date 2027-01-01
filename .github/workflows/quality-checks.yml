@@ -66,3 +66,5 @@ jobs:
         run: python tests/password_change_review.py
       - name: Review POS sales history view
         run: python tests/pos_sales_view_review.py
+      - name: Review POS dashboard and report columns
+        run: python tests/pos_dashboard_report_review.py
