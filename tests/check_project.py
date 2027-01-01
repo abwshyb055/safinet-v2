@@ -141,7 +141,7 @@ capacitor=json.loads((ROOT/'capacitor.config.json').read_text(encoding='utf-8'))
 package=json.loads((ROOT/'package.json').read_text(encoding='utf-8'))
 assert capacitor.get('appId')=='net.safinet.app'
 assert capacitor.get('appName')=='صافي نت'
-assert capacitor.get('webDir')=='.'
+assert capacitor.get('webDir')=='www'
 for dep in ['@capacitor/core','@capacitor/android','@capacitor/app','@capacitor/status-bar']:
     assert dep in package.get('dependencies',{}), f'Capacitor dependency missing: {dep}'
 for rel in ['docs/ANDROID_BUILD_GUIDE_AR.md','docs/RELEASE_CHECKLIST_AR.md','android-prepare.sh']:
