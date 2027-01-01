@@ -11,7 +11,7 @@ checks=[
 ("POS sale result does not render or copy card codes", "أكواد الكروت المدفوعة" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "copy-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "print-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")]),
 ("POS does not retain code arrays from RPC","state.lastSalePaidCodes=result." not in app and "state.lastSaleBonusCodes=result." not in app),
 ("Receipt template keeps separate paid/gift sections for future trusted delivery","أكواد الكروت المدفوعة" in printer and "كروت مجانية" in printer and "paidCodes" in printer and "bonusCodes" in printer),
-("WhatsApp does not claim success while unconfigured","WhatsApp (غير مهيأ)" in app),
+("WhatsApp does not claim success while unconfigured","إرسال WhatsApp غير مهيأ حالياً. لم يتم إرسال أي رسالة." in app),
 ("Sale UI explains customer delivery is not configured","تسليم الأكواد للمشتري غير متاح من هذه الشاشة حالياً" in app)]
 print("SafiNet customer-code delivery security static gate")
 for label,ok in checks: print(("PASS" if ok else "FAIL")+": "+label)
