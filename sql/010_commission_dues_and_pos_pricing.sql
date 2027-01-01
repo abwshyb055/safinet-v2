@@ -94,6 +94,8 @@ begin
   if v_agent is null then raise exception 'الباقة غير متاحة أو لا يوجد ارتباط فعال مع الوكيل'; end if;
   if exists(select 1 from public.packages p join public.networks n on n.id=p.network_id where p.id=p_package_id and n.status<>'active') then raise exception 'الشبكة غير مفعلة'; end if;
   if not exists(select 1 from public.profiles where id=v_agent and role='agent' and status='active') then raise exception 'حساب الوكيل غير نشط'; end if;
+  -- Serialize accruals with manual settlements for this agent.
+  perform 1 from public.profiles where id=v_agent for update;
 
   -- يطبق عرض واحد: العرض المحدد لهذه الباقة يتقدم على العرض العام.
   select * into v_promo from public.promotions pr where pr.agent_id=v_agent and pr.is_active=true
@@ -131,7 +133,7 @@ begin
   v_total:=round(v_price*p_quantity,2);
   if v_balance<v_total then raise exception 'الرصيد غير كافٍ في نقطة البيع'; end if;
   select rate into v_rate from public.commission_settings where singleton=true;
-  v_commission:=round(v_total*v_rate/100,2); v_net:=v_total-v_commission;
+  v_commission:=round(v_total*v_rate/100,2); v_net:=v_total;
 
   select array_agg(id order by created_at,id),array_agg(code order by created_at,id) into v_paid_ids,v_paid_codes
   from (select id,code,created_at from public.cards where agent_id=v_agent and package_id=p_package_id and status='available'
