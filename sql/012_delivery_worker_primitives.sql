@@ -26,6 +26,9 @@ begin
   if v_delivery.status not in ('pending','failed') then
     raise exception 'حالة طلب التسليم لا تسمح بالمحاولة';
   end if;
+  if v_delivery.attempts>=5 then
+    return jsonb_build_object('delivery_id',v_delivery.id,'status','failed','reason','retry_limit_reached');
+  end if;
   if exists (
     select 1 from public.sales s
     where s.id=v_delivery.sale_id and s.status<>'completed'
