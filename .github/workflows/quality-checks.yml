@@ -5,11 +5,20 @@ on:
     branches:
       - safinet-v2-development
     paths:
+      - "index.html"
+      - "assets/**"
       - "js/**"
       - "sql/**"
       - "tests/**"
+      - "scripts/**"
       - "supabase/**"
-      - ".github/workflows/quality-checks.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "manifest.json"
+      - "sw.js"
+      - "android-build.sh"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - safinet-v2-development
