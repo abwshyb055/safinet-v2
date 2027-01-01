@@ -82,8 +82,9 @@ begin
     for share;
   if not found then raise exception 'عملية البيع غير موجودة لهذا الحساب'; end if;
   if v_sale.status<>'completed' then raise exception 'لا يمكن تسليم عملية غير مكتملة أو ملغاة'; end if;
-  if nullif(trim(v_sale.customer_phone),'') is null then
-    raise exception 'لا يوجد رقم مستلم محفوظ في عملية البيع';
+  if nullif(trim(v_sale.customer_phone),'') is null
+     or length(regexp_replace(v_sale.customer_phone,'[^0-9]','','g'))<7 then
+    raise exception 'رقم المستلم المحفوظ غير صالح أو غير مكتمل';
   end if;
 
   select * into v_existing from public.customer_deliveries
