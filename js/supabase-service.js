@@ -70,10 +70,10 @@ export async function loadWorkspace(profile) {
     agents=data.filter(x=>x.role==='agent').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'active':'suspended',sales:0}));
     points=data.filter(x=>x.role==='pos').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:null,balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'unlinked':'suspended'}));
   } else if (role==='agent') {
-    const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id').eq('agent_id',profile.id).eq('status','active');
+    const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id,pricing_mode').eq('agent_id',profile.id).eq('status','active');
     if(linkError) throw linkError;
     const ids=(links||[]).map(x=>x.pos_id);
-    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;points=data.map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:'linked'}));}
+    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;points=data.map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:'linked',pricing_mode:(links||[]).find(l=>l.pos_id===x.id)?.pricing_mode||'commission'}));}
   }
   if(role==='pos'){
     const {data:activeLinks,error:activeLinkError}=await db.from('pos_agent_links').select('agent_id,pricing_mode').eq('pos_id',profile.id).eq('status','active');
