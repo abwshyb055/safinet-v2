@@ -13,6 +13,8 @@ declare
 begin
   if not public.is_admin() then raise exception 'الإدارة فقط تعتمد التحويلات'; end if;
   if p_idempotency_key is null then raise exception 'مفتاح منع تكرار التحويل مطلوب'; end if;
+  if p_amount is null or p_amount<=0 or p_amount<>round(p_amount,2) then raise exception 'المبلغ غير صحيح؛ استخدم منزلتين عشريتين كحد أقصى'; end if;
+  if p_purpose not in ('admin_dues','handover') or coalesce(trim(p_reference),'')='' then raise exception 'الغرض والمرجع مطلوبان'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended('agent-central-transfer:'||p_idempotency_key::text,0));
   select * into v_existing from public.wallet_transfers where idempotency_key=p_idempotency_key;
@@ -27,10 +29,6 @@ begin
     return v_existing.id;
   end if;
 
-  if p_amount is null or p_amount<=0 or p_amount<>round(p_amount,2) then raise exception 'المبلغ غير صحيح؛ استخدم منزلتين عشريتين كحد أقصى'; end if;
-  if p_purpose not in ('admin_dues','handover') or coalesce(trim(p_reference),'')='' then
-    raise exception 'الغرض والمرجع مطلوبان';
-  end if;
   if not exists(select 1 from public.profiles where id=p_agent_id and role='agent' and status='active') then
     raise exception 'حساب الوكيل غير نشط';
   end if;
