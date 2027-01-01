@@ -70,3 +70,5 @@ jobs:
         run: python tests/pos_dashboard_report_review.py
       - name: Review POS live dashboard metrics
         run: python tests/pos_dashboard_live_metrics_review.py
+      - name: Review Supabase role data scopes
+        run: python tests/supabase_role_scope_review.py
