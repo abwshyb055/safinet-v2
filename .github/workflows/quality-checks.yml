@@ -68,6 +68,8 @@ jobs:
         run: python tests/card_upload_file_parser_review.py
       - name: Review concurrent package sale serialization
         run: python tests/concurrent_package_sale_review.py
+      - name: Review deposit idempotency hardening
+        run: python tests/deposit_idempotency_review.py
       - name: Review account password change
         run: python tests/password_change_review.py
       - name: Review POS sales history view
