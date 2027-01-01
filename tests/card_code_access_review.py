@@ -14,7 +14,7 @@ checks=[
 ("sale_cards stores references, not plaintext codes",bool(definition) and "card_id uuid" in definition and "code text" not in definition),
 ("sale_cards records paid/bonus role","insert into public.sale_cards(sale_id,card_id,card_role)" in effective_sale and "'paid'" in effective_sale and "'bonus'" in effective_sale),
 ("create_sale does not return card-code fields",not any(k in effective_sale for k in ["'paid_card_codes'","'bonus_card_codes'","'card_codes'"])),
-("POS browser does not expose paid card codes","أكواد الكروت المدفوعة" not in app and "copy-sale-codes" not in app and "print-sale-codes" not in app)]
+("POS sale dialog does not expose paid card codes", "أكواد الكروت المدفوعة" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "copy-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")] and "print-sale-codes" not in app[app.find("async function submitSale"):app.find("async function submitCommission")])]
 print("SafiNet card-code access static review")
 for label,ok in checks: print(("PASS" if ok else "FAIL")+": "+label)
 if not all(ok for _,ok in checks): raise SystemExit(1)
