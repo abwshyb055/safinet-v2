@@ -217,6 +217,8 @@ order by tablename;
 
 ## الترحيل 015 — سجل دفعات الرفع واستعادتها
 
+- `sql/016_recover_interrupted_upload_batches.sql` — يسمح للوكيل باستكمال دفعات الرفع المتوقفة أو التي بقيت بحالة queued/processing بعد إغلاق الصفحة أو انقطاع الاتصال، مع قفل الدفعة وتسجيل الحالة السابقة في سجل التدقيق. اختبره بعد 014 و015 في قاعدة تجريبية فقط.
+
 أضيف `sql/015_persistent_upload_batch_history.sql` بعد 014.
 
 - الدالة `list_agent_card_upload_batches` تعرض آخر 30 دفعة افتراضياً، وبحد أعلى 100.
