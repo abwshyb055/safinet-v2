@@ -95,8 +95,8 @@ begin
     return jsonb_build_object('delivery_id',v_existing.id,'status',v_existing.status,'channel',v_existing.channel,'replayed',true);
   end if;
 
-  v_mask:=repeat('*',greatest(length(regexp_replace(v_sale.customer_phone,'\\D','','g'))-3,0))
-    ||right(regexp_replace(v_sale.customer_phone,'\\D','','g'),3);
+  v_mask:=repeat('*',greatest(length(regexp_replace(v_sale.customer_phone,'[^0-9]','','g'))-3,0))
+    ||right(regexp_replace(v_sale.customer_phone,'[^0-9]','','g'),3);
   insert into public.customer_deliveries(sale_id,requested_by,channel,status,destination_mask,idempotency_key)
   values(p_sale_id,v_user,p_channel,'pending',v_mask,p_idempotency_key)
   returning id into v_delivery;
