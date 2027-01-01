@@ -23,6 +23,7 @@ as $$
 declare v_agent uuid; v_pos uuid; v_old text;
 begin
   if auth.uid() is null or not public.is_active_user() then raise exception 'يجب تسجيل الدخول بحساب نشط'; end if;
+  if not exists(select 1 from public.profiles where id=auth.uid() and role='agent' and status='active') then raise exception 'هذه الصلاحية للوكيل النشط فقط'; end if;
   if p_pricing_mode not in ('commission','no_commission') then raise exception 'وضع التسعير غير صحيح'; end if;
   if nullif(trim(p_reason),'') is null then raise exception 'سبب التغيير مطلوب'; end if;
   select agent_id,pos_id,pricing_mode into v_agent,v_pos,v_old
