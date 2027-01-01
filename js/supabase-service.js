@@ -89,7 +89,8 @@ export async function loadWorkspace(profile) {
   }
   const packageMap=new Map(packagesRes.data.map(x=>[x.id,x.name]));
   const pointMap=new Map(points.map(x=>[x.id,x.name]));
-  const sales=salesRes.data.map(x=>({id:x.id.slice(0,8).toUpperCase(),raw_id:x.id,date:x.created_at,package:packageMap.get(x.package_id)||'باقة',qty:x.quantity,bonus_qty:Number(x.bonus_quantity||0),promotion_name:x.promotion_name_snapshot||null,total:Number(x.total_amount),commission_rate:Number(x.commission_rate),commission:Number(x.commission_amount),status:x.status,seller:pointMap.get(x.pos_id)||'نقطة بيع'}));
+  const agentMap=new Map(agents.map(x=>[x.id,x.name]));
+  const sales=salesRes.data.map(x=>({id:x.id.slice(0,8).toUpperCase(),raw_id:x.id,date:x.created_at,package:packageMap.get(x.package_id)||'باقة',qty:x.quantity,bonus_qty:Number(x.bonus_quantity||0),promotion_name:x.promotion_name_snapshot||null,total:Number(x.total_amount),commission_rate:Number(x.commission_rate),commission:Number(x.commission_amount),status:x.status,seller:role==='pos'?(agentMap.get(x.agent_id)||'وكيل'):pointMap.get(x.pos_id)||'نقطة بيع'}));
   const ledger=ledgerRes.data.map(x=>({id:x.id,date:x.created_at,description:x.description,type:x.entry_type,amount:Number(x.amount)}));
   const cardCounts=new Map();for(const c of (cardsRes.data||[])){const k=c.package_id;const v=cardCounts.get(k)||{available:0,sold:0,gift:0,reserved:0,void:0};if(c.status in v)v[c.status]+=Number(c.quantity||0);cardCounts.set(k,v);}
   const packages=packagesRes.data.map(x=>({id:x.id,agent_id:x.agent_id,name:x.name,network_id:x.network_id,customer_price:Number(x.customer_price),seller_price:Number(x.seller_price),available:cardCounts.get(x.id)?.available||0,active:x.is_active}));
