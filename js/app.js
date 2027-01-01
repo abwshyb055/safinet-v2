@@ -103,12 +103,26 @@ function demoLogin(role){if(isSupabaseConfigured)signOut().catch(()=>{});const u
 async function logout(){try{if(isSupabaseConfigured)await signOut();}catch(e){console.warn(e)}state.user=null;state.pendingProfile=null;$('#workspace').classList.add('hidden');$('#authView').classList.remove('hidden');$('#loginForm').classList.remove('hidden');$('#showSignup').classList.remove('hidden');$('#signupForm').classList.add('hidden');$('#claimForm').classList.add('hidden');$('#loginPassword').value='';$('#authMessage').textContent='';$('#authMessage').style.color='var(--red)';}
 async function submitSale(form){
  if(state.mode==='offline'){toast('أنت دون اتصال. البيع المالي لا يعمل دون اتصال ولا يتم حفظه محلياً.','error');return;}
+ if(form.dataset.saleSubmitting==='true')return;
  const fd=new FormData(form),phone=String(fd.get('customer_phone')||'').trim(),method=String(fd.get('delivery_method')||'whatsapp');
  if(method!=='print'&&!phone){toast('أدخل رقم جوال المشتري لاستخدام واتساب أو SMS.','error');return;}
- const args={p_package_id:fd.get('package_id'),p_quantity:Number(fd.get('qty')),p_customer_phone:phone,p_idempotency_key:crypto.randomUUID()};
+ const payload={p_package_id:fd.get('package_id'),p_quantity:Number(fd.get('qty')),p_customer_phone:phone};
+ const fingerprint=JSON.stringify(payload);
+ // Reuse the same key after timeouts/network failures so a retry retrieves
+ // the original sale instead of creating a second one.
+ if(form.dataset.saleFingerprint!==fingerprint){
+  form.dataset.saleFingerprint=fingerprint;
+  form.dataset.saleIdempotencyKey=crypto.randomUUID();
+ }
+ const args={...payload,p_idempotency_key:form.dataset.saleIdempotencyKey};
+ form.dataset.saleSubmitting='true';
+ const submitButton=form.querySelector('button[type="submit"]');
+ if(submitButton)submitButton.disabled=true;
  try{
   if(state.mode==='live'){
    const result=await rpc('create_sale',args);
+   delete form.dataset.saleFingerprint;
+   delete form.dataset.saleIdempotencyKey;
    const paidCodes=result.paid_card_codes||[],bonusCodes=result.bonus_card_codes||[];
    state.lastSaleCodes=[...paidCodes,...bonusCodes];
    state.lastSaleResult={...result,paid_card_codes:paidCodes,bonus_card_codes:bonusCodes,package_name:state.data.packages.find(p=>p.id===fd.get('package_id'))?.name||'',customer_phone:phone};
@@ -118,6 +132,10 @@ async function submitSale(form){
    // يختار المستخدم زر التسليم داخل نافذة التأكيد حتى يتم الفتح من نقرة مباشرة.
   }else{toast('تم التحقق من نموذج البيع فقط؛ لم تُخصم أرصدة في الوضع التجريبي.');}
  }catch(e){toast(e.message||'فشلت العملية','error');}
+ finally{
+  delete form.dataset.saleSubmitting;
+  if(submitButton)submitButton.disabled=false;
+ }
 }
 
 async function submitCommission(form){if(state.mode==='offline'){toast('تعديل العمولة يتطلب اتصالاً مباشراً.','error');return;}const rate=Number(new FormData(form).get('rate'));if(rate<0||rate>30){toast('النسبة يجب أن تكون بين 0 و30%.','error');return;}try{if(state.mode==='live'){await rpc('set_commission_rate',{p_new_rate:rate,p_reason:'تعديل من لوحة الإعدادات'});}state.data.commissionRate=rate;toast(state.mode==='demo'?'تم تغيير النسبة في بيانات العرض فقط.':'تم حفظ النسبة الجديدة.');renderPage();}catch(e){toast(e.message||'تعذر حفظ النسبة','error');}}
