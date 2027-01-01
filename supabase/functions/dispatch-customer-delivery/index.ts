@@ -92,7 +92,6 @@ Deno.serve(async (request) => {
       return json({ status: "failed", error_code: "provider_missing_message_id" }, 502);
     }
     providerAccepted = true;
-    providerAccepted = true;
     await rpc("finish_customer_delivery", { p_delivery_id: deliveryId, p_attempt_no: attemptNo, p_status: "sent", p_provider_reference: providerReference, p_error_code: null });
     return json({ status: "sent", delivery_id: deliveryId });
   } catch (error) {
