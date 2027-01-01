@@ -68,7 +68,7 @@ grant execute on function public.record_commission_settlement(uuid,numeric,text,
 create or replace function public.set_pos_pricing_mode(
  p_pos_id uuid,p_pricing_mode text
 ) returns jsonb language plpgsql security definer set search_path=public,pg_temp
-as $
+as $$
 declare v_link_id uuid;
 begin
  if not public.is_active_user() or not exists(select 1 from public.profiles where id=auth.uid() and role='agent') then
@@ -82,7 +82,7 @@ begin
  insert into public.audit_log(actor_id,action,entity_type,entity_id,details)
  values(auth.uid(),'pos_pricing_mode_changed','pos_agent_link',v_link_id,jsonb_build_object('pos_id',p_pos_id,'pricing_mode',p_pricing_mode));
  return jsonb_build_object('link_id',v_link_id,'pos_id',p_pos_id,'pricing_mode',p_pricing_mode);
-end $;
+end $$;
 revoke all on function public.set_pos_pricing_mode(uuid,text) from public;
 grant execute on function public.set_pos_pricing_mode(uuid,text) to authenticated;
 
