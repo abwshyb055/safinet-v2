@@ -123,7 +123,7 @@ for token in ['saveOfflineSnapshot','getOfflineSnapshot','OFFLINE_DB','IndexedDB
     assert token in service_js, f'missing offline cache service: {token}'
 for token in ["state.mode==='offline'",'للقراءة فقط','saveOfflineSnapshot','getCurrentProfile()']:
     assert token in app_js, f'missing offline read-only handling: {token}'
-assert "safinet-v2-shell-11" in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert "safinet-v2-shell-12" in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert (ROOT/'docs/OFFLINE_MODE_AR.md').exists()
 print('PASS: phase 8 offline read-only cache and safety guards static checks')
 
@@ -155,7 +155,7 @@ native_js=(ROOT/'js'/'native-android.js').read_text(encoding='utf-8')
 for token in ['App.addListener(\'backButton\'','appStateChange','Network.addListener','Network.getStatus','onNetworkChange']:
     assert token in native_js, f'phase11 native bridge missing: {token}'
 assert "'./js/native-android.js'" in (ROOT/'sw.js').read_text(encoding='utf-8')
-assert 'safinet-v2-shell-11' in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert 'safinet-v2-shell-12' in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert '@capacitor/network' in json.loads((ROOT/'package.json').read_text(encoding='utf-8'))['dependencies']
 assert 'setupNativeAndroid' in (ROOT/'js'/'app.js').read_text(encoding='utf-8')
 assert (ROOT/'docs'/'ANDROID_PHASE11_AR.md').is_file()
