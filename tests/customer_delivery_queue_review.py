@@ -7,7 +7,7 @@ checks=[
  ("delivery attempts contain no card payload","create table if not exists public.delivery_attempts" in sql and "provider_reference text" in sql and "  code text" not in sql),
  ("POS delivery requests are owner-bound","where id=p_sale_id and pos_id=v_user" in sql),
  ("only completed sales can be requested","v_sale.status<>'completed'" in sql),
- ("customer phone must already exist on sale","v_sale.customer_phone" in sql and "لا يوجد رقم مستلم محفوظ" in sql),
+ ("customer phone must already exist on sale","v_sale.customer_phone" in sql and "length(regexp_replace(v_sale.customer_phone" in sql and "رقم المستلم المحفوظ غير صالح" in sql),
  ("request is idempotent and payload-bound","unique (requested_by,idempotency_key)" in sql and "v_existing.sale_id<>p_sale_id or v_existing.channel<>p_channel" in sql),
  ("unsupported channels are rejected","p_channel is distinct from 'whatsapp'" in sql),
  ("delivery attempts are not readable by authenticated users","alter table public.delivery_attempts enable row level security" in sql and " on public.delivery_attempts" not in sql),
