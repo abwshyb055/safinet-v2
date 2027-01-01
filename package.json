@@ -1,6 +1,6 @@
 {
   "name": "safinet-v2",
-  "version": "2.0.16",
+  "version": "2.0.17-dev",
   "private": true,
   "description": "SafiNet Arabic RTL network, agent and POS management application",
   "scripts": {
