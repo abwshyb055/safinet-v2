@@ -1,2 +1,5 @@
 [functions.dispatch-customer-delivery]
 verify_jwt = true
+
+[functions.dispatch-pending-deliveries]
+verify_jwt = true
