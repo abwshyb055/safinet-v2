@@ -49,3 +49,5 @@ jobs:
         run: python tests/card_code_access_review.py
       - name: Review customer delivery queue
         run: python tests/customer_delivery_queue_review.py
+      - name: Review delivery worker primitives
+        run: python tests/delivery_worker_primitives_review.py
