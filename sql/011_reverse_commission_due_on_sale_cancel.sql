@@ -57,7 +57,10 @@ begin
  return jsonb_build_object(
    'settlement_id',v_row.id,'agent_id',p_agent_id,'paid_amount',p_amount,
    'outstanding_amount',greatest(0,v_net_before-p_amount),
-   'agent_credit_amount',greatest(0,p_amount-v_net_before)
+   -- Existing credit is the negative cumulative balance before this receipt.
+   -- Overpayment is rejected above, so p_amount-v_net_before is never a valid credit calculation.
+   'agent_credit_amount',greatest(0,-v_net_before),
+   'net_balance_after',v_net_before-p_amount
  );
 end $$;
 revoke all on function public.record_commission_settlement(uuid,numeric,text,text,text) from public;
