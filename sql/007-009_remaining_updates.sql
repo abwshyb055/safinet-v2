@@ -14,7 +14,7 @@ as $$
 declare
   v_pos uuid:=auth.uid(); v_role text; v_agent uuid; v_pos_wallet uuid; v_agent_wallet uuid; v_central_wallet uuid;
   v_price numeric(14,2); v_total numeric(14,2); v_rate numeric(7,4); v_commission numeric(14,2); v_net numeric(14,2);
-  v_sale uuid; v_existing public.sales; v_paid_ids uuid[]; v_paid_codes text[]; v_bonus_ids uuid[]; v_bonus_codes text[];
+  v_sale uuid; v_existing public.sales; v_paid_ids uuid[]; v_bonus_ids uuid[];
   v_balance numeric(14,2); v_promo public.promotions; v_rules jsonb; v_tier jsonb;
   v_min integer:=1; v_reward integer:=0; v_bonus integer:=0;
 begin
@@ -76,12 +76,12 @@ begin
   select rate into v_rate from public.commission_settings where singleton=true;
   v_commission:=round(v_total*v_rate/100,2); v_net:=v_total-v_commission;
 
-  select array_agg(id order by created_at,id),array_agg(code order by created_at,id) into v_paid_ids,v_paid_codes
+  select array_agg(id order by created_at,id) into v_paid_ids
   from (select id,code,created_at from public.cards where agent_id=v_agent and package_id=p_package_id and status='available'
     order by created_at,id limit p_quantity for update skip locked) c;
   if coalesce(array_length(v_paid_ids,1),0)<>p_quantity then raise exception 'المخزون المدفوع غير كافٍ'; end if;
   if v_bonus>0 then
-    select array_agg(id order by created_at,id),array_agg(code order by created_at,id) into v_bonus_ids,v_bonus_codes
+    select array_agg(id order by created_at,id) into v_bonus_ids
     from (select id,code,created_at from public.cards where agent_id=v_agent and package_id=p_package_id and status='available'
       and id<>all(v_paid_ids) order by created_at,id limit v_bonus for update skip locked) c;
     if coalesce(array_length(v_bonus_ids,1),0)<>v_bonus then
@@ -113,10 +113,7 @@ begin
       'commission_rate',v_rate,'commission',v_commission,'promotion_id',v_promo.id));
   return jsonb_build_object('sale_id',v_sale,'quantity',p_quantity,'bonus_quantity',v_bonus,'total_amount',v_total,
     'commission_rate',v_rate,'commission_amount',v_commission,'agent_net_amount',v_net,
-    'promotion_name',case when v_bonus>0 then v_promo.name end,
-    'paid_card_codes',to_jsonb(coalesce(v_paid_codes,array[]::text[])),
-    'bonus_card_codes',to_jsonb(coalesce(v_bonus_codes,array[]::text[])),
-    'card_codes',to_jsonb(coalesce(v_paid_codes,array[]::text[])||coalesce(v_bonus_codes,array[]::text[])),'replayed',false);
+    'promotion_name',case when v_bonus>0 then v_promo.name end,'replayed',false);
 end $$;
 
 create or replace function public.settle_pos_debt(
