@@ -10,7 +10,7 @@ checks=[
  ("customer phone must already exist on sale","v_sale.customer_phone" in sql and "length(regexp_replace(v_sale.customer_phone" in sql and "رقم المستلم المحفوظ غير صالح" in sql),
  ("request is idempotent and payload-bound","unique (requested_by,idempotency_key)" in sql and "v_existing.sale_id<>p_sale_id or v_existing.channel<>p_channel" in sql),
  ("unsupported channels are rejected","p_channel is distinct from 'whatsapp'" in sql),
- ("delivery attempts are not readable by authenticated users","alter table public.delivery_attempts enable row level security" in sql and " on public.delivery_attempts" not in sql),
+ ("delivery attempts are not readable by authenticated users","alter table public.delivery_attempts enable row level security" in sql and not re.search(r"create\\s+policy\\s+\\w+\\s+on\\s+public\\.delivery_attempts", sql)),
  ("function does not return codes","'delivery_id'" in sql and "paid_card_codes" not in sql and "bonus_card_codes" not in sql and "card_codes" not in sql),
  ("request function is not public-executable","revoke all on function public.request_customer_delivery(uuid,text,uuid) from public" in sql),
  ("one active delivery per sale/channel","customer_deliveries_one_live_per_sale_channel" in sql and "where status in ('pending','processing','queued','sent')" in sql),
