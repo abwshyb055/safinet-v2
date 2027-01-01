@@ -30,7 +30,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Validate Android configuration
         run: npm run android:preflight
       - name: Generate Android project
