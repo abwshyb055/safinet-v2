@@ -25,6 +25,10 @@ create index if not exists customer_deliveries_sale_idx
 create index if not exists customer_deliveries_pending_idx
   on public.customer_deliveries(status,created_at)
   where status in ('pending','failed');
+-- At most one live delivery request per sale/channel; failed/cancelled requests may be retried.
+create unique index if not exists customer_deliveries_one_live_per_sale_channel
+  on public.customer_deliveries(sale_id,channel)
+  where status in ('pending','processing','queued','sent');
 
 create table if not exists public.delivery_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -76,6 +80,8 @@ begin
     raise exception 'بيانات طلب التسليم غير مكتملة';
   end if;
 
+  -- Serialize both same-key retries and requests using different keys for the same sale.
+  perform pg_advisory_xact_lock(hashtextextended(p_sale_id::text,2));
   perform pg_advisory_xact_lock(hashtextextended(p_idempotency_key::text,1));
   select * into v_sale from public.sales
     where id=p_sale_id and pos_id=v_user
@@ -96,6 +102,17 @@ begin
     return jsonb_build_object('delivery_id',v_existing.id,'status',v_existing.status,'channel',v_existing.channel,'replayed',true);
   end if;
 
+  -- Reuse an active/sent request instead of queueing a second customer message.
+  select * into v_existing from public.customer_deliveries
+    where sale_id=p_sale_id and channel=p_channel
+      and status in ('pending','processing','queued','sent')
+    order by created_at desc limit 1;
+  if found then
+    return jsonb_build_object('delivery_id',v_existing.id,'status',v_existing.status,
+      'channel',v_existing.channel,'replayed',true,
+      'message','يوجد طلب تسليم قائم لهذه العملية؛ لم يتم إنشاء رسالة مكررة.');
+  end if;
+
   v_mask:=repeat('*',greatest(length(regexp_replace(v_sale.customer_phone,'[^0-9]','','g'))-3,0))
     ||right(regexp_replace(v_sale.customer_phone,'[^0-9]','','g'),3);
   insert into public.customer_deliveries(sale_id,requested_by,channel,status,destination_mask,idempotency_key)
@@ -109,6 +126,8 @@ $$;
 
 revoke all on function public.request_customer_delivery(uuid,text,uuid) from public;
 grant execute on function public.request_customer_delivery(uuid,text,uuid) to authenticated;
+revoke all on public.customer_deliveries from anon,authenticated;
+revoke all on public.delivery_attempts from anon,authenticated;
 grant select on public.customer_deliveries to authenticated;
 
 commit;
