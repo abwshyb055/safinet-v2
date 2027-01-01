@@ -39,6 +39,10 @@ jobs:
       - name: Preflight
         run: npm run android:preflight
 
+      - name: Configure Capacitor webDir for CI
+        run: |
+          node -e "const fs = require('fs'); const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8')); config.webDir = 'www'; fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n');"
+
       - name: Generate Android platform
         run: npx cap add android
 
