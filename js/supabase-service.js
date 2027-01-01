@@ -59,7 +59,14 @@ export async function loadWorkspace(profile) {
     db.from('commission_settlements').select('id,agent_id,amount,payment_method,external_reference,note,received_by,received_at').order('received_at',{ascending:false}).limit(500),
     db.from('commission_due_reversals').select('id,agent_id,sale_id,amount,reason,reversed_by,reversed_at').order('reversed_at',{ascending:false}).limit(500)
   ]);
-  for (const result of [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes]) if (result.error) throw result.error;
+  // Commission tables are introduced by migrations 010/011. Keep the existing
+  // application usable before those migrations, but surface other DB errors.
+  const optionalCommissionTables=[commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes];
+  for(const result of optionalCommissionTables){
+    if(result.error && !['42P01','PGRST205'].includes(result.error.code)) throw result.error;
+    if(result.error) result.data=[];
+  }
+  for (const result of [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes]) if (result.error) throw result.error;
   let audit=[];if(role==='admin'){const {data,error}=await db.from('audit_log').select('id,actor_id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;audit=data||[];}
   let pendingUsers=[];let pendingLinks=[];let pendingPosIds=[];if(role==='admin'){const [usersRes,linksRes]=await Promise.all([db.from('profiles').select('id,full_name,phone,role,city,governorate,created_at').eq('status','pending').order('created_at',{ascending:true}),db.from('pos_agent_links').select('id,agent_id,pos_id,created_at').eq('status','pending').order('created_at',{ascending:true})]);if(usersRes.error)throw usersRes.error;if(linksRes.error)throw linksRes.error;pendingUsers=usersRes.data||[];const ids=[...new Set([...(linksRes.data||[]).map(x=>x.agent_id),...(linksRes.data||[]).map(x=>x.pos_id)])];let names={};if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name').in('id',ids);if(error)throw error;names=Object.fromEntries((data||[]).map(x=>[x.id,x.full_name]));}pendingLinks=(linksRes.data||[]).map(x=>({...x,agent_name:names[x.agent_id],pos_name:names[x.pos_id]}));}
   let networks=[];if(role!=='pos'){ const {data,error}=await db.from('networks').select('id,owner_id,name,governorate,city,district,address,status').order('created_at',{ascending:false});if(error)throw error;networks=data||[];}
