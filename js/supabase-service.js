@@ -43,7 +43,7 @@ export async function rpc(name, args) { const db = await getSupabase(); if (!db)
 export async function loadWorkspace(profile) {
   const db = await getSupabase(); if (!db) return null;
   const role = profile.role;
-  const [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes] = await Promise.all([
+  const [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes] = await Promise.all([
     db.from('packages').select('id,agent_id,network_id,name,customer_price,seller_price,is_active').eq('is_active',true).order('created_at',{ascending:false}),
     db.from('sales').select('id,created_at,quantity,bonus_quantity,promotion_name_snapshot,total_amount,commission_rate,commission_amount,status,package_id,pos_id,agent_id').order('created_at',{ascending:false}).limit(100),
     db.from('wallet_balances').select('id,owner_id,wallet_type,currency,balance'),
@@ -56,9 +56,10 @@ export async function loadWorkspace(profile) {
     role==='pos'?Promise.resolve({data:[],error:null}):db.rpc('get_inventory_summary'),
     db.from('notifications').select('id,title,body,notification_type,read_at,created_at').eq('recipient_id',profile.id).order('created_at',{ascending:false}).limit(100),
     db.from('commission_dues').select('id,agent_id,sale_id,commission_rate,amount,created_at').order('created_at',{ascending:false}).limit(500),
-    db.from('commission_settlements').select('id,agent_id,amount,payment_method,external_reference,note,received_by,received_at').order('received_at',{ascending:false}).limit(500)
+    db.from('commission_settlements').select('id,agent_id,amount,payment_method,external_reference,note,received_by,received_at').order('received_at',{ascending:false}).limit(500),
+    db.from('commission_due_reversals').select('id,agent_id,sale_id,amount,reason,reversed_by,reversed_at').order('reversed_at',{ascending:false}).limit(500)
   ]);
-  for (const result of [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes]) if (result.error) throw result.error;
+  for (const result of [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes]) if (result.error) throw result.error;
   let audit=[];if(role==='admin'){const {data,error}=await db.from('audit_log').select('id,actor_id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;audit=data||[];}
   let pendingUsers=[];let pendingLinks=[];let pendingPosIds=[];if(role==='admin'){const [usersRes,linksRes]=await Promise.all([db.from('profiles').select('id,full_name,phone,role,city,governorate,created_at').eq('status','pending').order('created_at',{ascending:true}),db.from('pos_agent_links').select('id,agent_id,pos_id,created_at').eq('status','pending').order('created_at',{ascending:true})]);if(usersRes.error)throw usersRes.error;if(linksRes.error)throw linksRes.error;pendingUsers=usersRes.data||[];const ids=[...new Set([...(linksRes.data||[]).map(x=>x.agent_id),...(linksRes.data||[]).map(x=>x.pos_id)])];let names={};if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name').in('id',ids);if(error)throw error;names=Object.fromEntries((data||[]).map(x=>[x.id,x.full_name]));}pendingLinks=(linksRes.data||[]).map(x=>({...x,agent_name:names[x.agent_id],pos_name:names[x.pos_id]}));}
   let networks=[];if(role!=='pos'){ const {data,error}=await db.from('networks').select('id,owner_id,name,governorate,city,district,address,status').order('created_at',{ascending:false});if(error)throw error;networks=data||[];}
@@ -96,7 +97,7 @@ export async function loadWorkspace(profile) {
   const ledger=ledgerRes.data.map(x=>({id:x.id,date:x.created_at,description:x.description,type:x.entry_type,amount:Number(x.amount)}));
   const cardCounts=new Map();for(const c of (cardsRes.data||[])){const k=c.package_id;const v=cardCounts.get(k)||{available:0,sold:0,gift:0,reserved:0,void:0};if(c.status in v)v[c.status]+=Number(c.quantity||0);cardCounts.set(k,v);}
   const packages=packagesRes.data.map(x=>({id:x.id,agent_id:x.agent_id,name:x.name,network_id:x.network_id,customer_price:Number(x.customer_price),seller_price:Number(x.seller_price),available:cardCounts.get(x.id)?.available||0,active:x.is_active}));
-  return { role, networks, packages, sales, points, agents, ledger, wallets:walletsRes.data, deposits:depositsRes.data||[], debts:debtsRes.data||[], closings:closingsRes.data||[], promotions:promotionsRes.data||[], inventory:[...cardCounts.entries()].map(([package_id,v])=>({package_id,...v})), commissionRate:Number(commissionRes.data.rate), commissionDues:commissionDuesRes.data||[], commissionSettlements:commissionSettlementsRes.data||[], notifications:notificationsRes.data||[], audit, pendingUsers, pendingLinks, pendingPosIds };
+  return { role, networks, packages, sales, points, agents, ledger, wallets:walletsRes.data, deposits:depositsRes.data||[], debts:debtsRes.data||[], closings:closingsRes.data||[], promotions:promotionsRes.data||[], inventory:[...cardCounts.entries()].map(([package_id,v])=>({package_id,...v})), commissionRate:Number(commissionRes.data.rate), commissionDues:commissionDuesRes.data||[], commissionSettlements:commissionSettlementsRes.data||[], commissionDueReversals:commissionDueReversalsRes.data||[], notifications:notificationsRes.data||[], audit, pendingUsers, pendingLinks, pendingPosIds };
 }
 
 export async function signUp(payload) {
