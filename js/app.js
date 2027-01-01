@@ -114,7 +114,8 @@ async function submitSale(form){
    state.lastSaleResult={...result,paid_card_codes:paidCodes,bonus_card_codes:bonusCodes,package_name:state.data.packages.find(p=>p.id===fd.get('package_id'))?.name||'',customer_phone:phone};
    const session=await getCurrentProfile();state.supabaseData=await loadWorkspace(session.profile);applyWorkspace(state.supabaseData);renderPage();
    dialog('اكتملت عملية البيع','<div class="callout">رقم العملية: '+result.sale_id+'<br>الكروت المدفوعة: '+result.quantity+'<br>الكروت المجانية المضافة للعميل: '+(result.bonus_quantity||0)+'<br>الإجمالي المستحق: '+money(result.total_amount)+'</div><p class="inline-note">سيتم تسليم الأكواد المدفوعة والهدايا للعميل فقط عبر وسيلة التسليم المختارة. عند استخدام واتساب الهاتف ستظهر الرسالة على جهاز نقطة البيع قبل إرسالها.</p><div class="form-actions"><button class="btn btn-primary" data-action="deliver-sale-whatsapp">إرسال عبر واتساب</button><button class="btn btn-outline" data-action="deliver-sale-sms">إرسال SMS</button><button class="btn btn-soft" data-action="print-sale-codes">طباعة إيصال العميل</button></div>');
-   if(method==='whatsapp')handleAction('deliver-sale-whatsapp');else if(method==='sms')handleAction('deliver-sale-sms');else handleAction('print-sale-codes');
+   // لا تفتح روابط التسليم تلقائياً بعد استجابة RPC؛ المتصفحات قد تمنع النافذة المنبثقة.
+   // يختار المستخدم زر التسليم داخل نافذة التأكيد حتى يتم الفتح من نقرة مباشرة.
   }else{toast('تم التحقق من نموذج البيع فقط؛ لم تُخصم أرصدة في الوضع التجريبي.');}
  }catch(e){toast(e.message||'فشلت العملية','error');}
 }
