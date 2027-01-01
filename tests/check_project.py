@@ -236,11 +236,10 @@ assert "أعد المحاولة بالبيانات نفسها أولاً" in sal
 assert "if(e&&typeof e.code==='string'&&e.code)" in sale_submit
 print('PASS: ambiguous POS retries cannot switch payload and create a second sale')
 
-# Idempotent replay responses intentionally omit card codes. Never show empty
-# copy/print actions or claim customer delivery for a replayed sale.
+# Sale and replay responses must not expose card codes to the POS.
 assert "result.replayed===true" in sale_submit
-assert "!Array.isArray(result.paid_card_codes)||!Array.isArray(result.bonus_card_codes)" in sale_submit
-assert "العملية مسجلة مسبقاً" in sale_submit
-assert "لم تُرجع قاعدة البيانات أكواد الكروت في رد الإعادة" in sale_submit
-assert "راجع سجل العملية أو المسؤول لاستكمال تسليم الأكواد" in sale_submit
-print('PASS: replayed sale without returned codes is clearly flagged and has no empty delivery actions')
+assert "state.lastSalePaidCodes=[]" in sale_submit
+assert "state.lastSaleBonusCodes=[]" in sale_submit
+assert "paid_card_codes" not in sale_submit and "bonus_card_codes" not in sale_submit
+assert "تسليم الأكواد للمشتري غير متاح من هذه الشاشة حالياً" in sale_submit
+print('PASS: sale and replay UI do not expose card codes or claim delivery')
