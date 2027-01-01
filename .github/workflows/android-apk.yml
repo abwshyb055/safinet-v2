@@ -34,6 +34,10 @@ jobs:
         run: npm install
       - name: Validate Android configuration
         run: npm run android:preflight
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp -R index.html manifest.json sw.js assets js www/
       - name: Generate Android project
         run: |
           if [ ! -d android ]; then npx cap add android; fi
