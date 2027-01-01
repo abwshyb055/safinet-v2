@@ -1,5 +1,7 @@
 -- SafiNet v2 — المرحلة 18: عكس مستحق العمولة عند إلغاء البيع
 -- يعتمد على migration 010. Append-only: لا نحذف مستحقات أو تسويات سابقة.
+-- عند إلغاء بيع سبق تسوية عمولته، يظهر الفرق كرصيد دائن للوكيل
+-- ويُستهلك من مستحقات عمولات المبيعات اللاحقة؛ لا نمنع الإلغاء ولا نمحو التسوية الخارجية.
 begin;
 
 create table if not exists public.commission_due_reversals (
@@ -23,14 +25,15 @@ create policy commission_due_reversals_agent_read on public.commission_due_rever
  for select to authenticated using (agent_id=auth.uid());
 grant select on public.commission_due_reversals to authenticated;
 
--- التسوية تحسب المستحق الصافي بعد عكس عمولات المبيعات الملغاة.
+-- التسوية تحسب الرصيد الصافي: المستحقات - العكوس - المبالغ المستلمة.
+-- إذا كان الناتج سالباً فهذا رصيد دائن للوكيل يُرحّل تلقائياً مقابل مستحقات لاحقة.
 create or replace function public.record_commission_settlement(
  p_agent_id uuid,p_amount numeric,p_payment_method text,
  p_external_reference text default null,p_note text default null
 ) returns jsonb language plpgsql security definer set search_path=public,pg_temp
 as $$
 declare v_due numeric(14,2); v_reversed numeric(14,2); v_paid numeric(14,2);
- v_row public.commission_settlements;
+ v_net_before numeric(14,2); v_row public.commission_settlements;
 begin
  if not public.is_admin() then raise exception 'غير مصرح: الإدارة فقط'; end if;
  if p_amount is null or p_amount<=0 then raise exception 'مبلغ التسوية يجب أن يكون أكبر من صفر'; end if;
@@ -41,7 +44,8 @@ begin
  select coalesce(sum(amount),0) into v_due from public.commission_dues where agent_id=p_agent_id;
  select coalesce(sum(amount),0) into v_reversed from public.commission_due_reversals where agent_id=p_agent_id;
  select coalesce(sum(amount),0) into v_paid from public.commission_settlements where agent_id=p_agent_id;
- if p_amount>greatest(0,v_due-v_reversed-v_paid) then
+ v_net_before:=v_due-v_reversed-v_paid;
+ if p_amount>greatest(0,v_net_before) then
    raise exception 'مبلغ التسوية يتجاوز مستحقات الإدارة الصافية المتراكمة';
  end if;
  insert into public.commission_settlements(agent_id,amount,payment_method,external_reference,note,received_by)
@@ -50,31 +54,27 @@ begin
  insert into public.audit_log(actor_id,action,entity_type,entity_id,details)
  values(auth.uid(),'commission_settlement_received','commission_settlement',v_row.id,
  jsonb_build_object('agent_id',p_agent_id,'amount',p_amount,'method',p_payment_method,'reference',p_external_reference));
- return jsonb_build_object('settlement_id',v_row.id,'agent_id',p_agent_id,'paid_amount',p_amount,
- 'outstanding_amount',v_due-v_reversed-v_paid-p_amount);
+ return jsonb_build_object(
+   'settlement_id',v_row.id,'agent_id',p_agent_id,'paid_amount',p_amount,
+   'outstanding_amount',greatest(0,v_net_before-p_amount),
+   'agent_credit_amount',greatest(0,p_amount-v_net_before)
+ );
 end $$;
 revoke all on function public.record_commission_settlement(uuid,numeric,text,text,text) from public;
 grant execute on function public.record_commission_settlement(uuid,numeric,text,text,text) to authenticated;
 
 -- إلغاء البيع يعكس قيد المحفظة ومستحق العمولة في سجل مستقل.
+-- لا نمنع الإلغاء بسبب تسويات سابقة: ينتج عنها رصيد دائن للوكيل.
 create or replace function public.cancel_sale(p_sale_id uuid,p_reason text)
 returns void language plpgsql security definer set search_path=public,pg_temp
 as $$
 declare v_sale public.sales; v_entry record;
- v_due numeric(14,2); v_reversed numeric(14,2); v_paid numeric(14,2);
 begin
  if not public.is_admin() then raise exception 'الإدارة فقط تستطيع اعتماد إلغاء البيع'; end if;
  if coalesce(trim(p_reason),'')='' then raise exception 'سبب الإلغاء مطلوب'; end if;
  select * into v_sale from public.sales where id=p_sale_id for update;
  if not found or v_sale.status<>'completed' then raise exception 'عملية البيع غير متاحة للإلغاء'; end if;
  perform 1 from public.profiles where id=v_sale.agent_id for update;
- select coalesce(sum(amount),0) into v_due from public.commission_dues where agent_id=v_sale.agent_id;
- select coalesce(sum(amount),0) into v_reversed from public.commission_due_reversals where agent_id=v_sale.agent_id;
- select coalesce(sum(amount),0) into v_paid from public.commission_settlements where agent_id=v_sale.agent_id;
- if exists(select 1 from public.commission_dues where sale_id=p_sale_id) and
-    v_paid>v_due-v_reversed-v_sale.commission_amount then
-   raise exception 'لا يمكن إلغاء البيع لأن جزءاً من مستحقاته سُوّي بالفعل؛ عالج التسوية أولاً';
- end if;
  for v_entry in select * from public.ledger_entries where reference_type='sale' and reference_id=p_sale_id loop
    insert into public.ledger_entries(wallet_id,amount,entry_type,reference_type,reference_id,idempotency_key,description,created_by,reversal_of)
    values(v_entry.wallet_id,-v_entry.amount,'reversal','sale',p_sale_id,gen_random_uuid(),
