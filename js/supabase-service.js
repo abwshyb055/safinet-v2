@@ -43,7 +43,7 @@ export async function rpc(name, args) { const db = await getSupabase(); if (!db)
 export async function loadWorkspace(profile) {
   const db = await getSupabase(); if (!db) return null;
   const role = profile.role;
-  const [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes] = await Promise.all([
+  const [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes,commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes] = await Promise.all([
     db.from('packages').select('id,agent_id,network_id,name,customer_price,seller_price,is_active').eq('is_active',true).order('created_at',{ascending:false}),
     db.from('sales').select('id,created_at,quantity,bonus_quantity,promotion_name_snapshot,total_amount,commission_rate,commission_amount,status,package_id,pos_id,agent_id').order('created_at',{ascending:false}).limit(100),
     db.from('wallet_balances').select('id,owner_id,wallet_type,currency,balance'),
@@ -54,8 +54,18 @@ export async function loadWorkspace(profile) {
     db.from('daily_closings').select('id,wallet_id,business_date,opening_balance,credits,debits,closing_balance,difference,created_at').order('business_date',{ascending:false}).limit(30),
     db.from('promotions').select('id,agent_id,package_id,name,promotion_type,rules,is_active,starts_at,ends_at,created_at').order('created_at',{ascending:false}).limit(100),
     role==='pos'?Promise.resolve({data:[],error:null}):db.rpc('get_inventory_summary'),
-    db.from('notifications').select('id,title,body,notification_type,read_at,created_at').eq('recipient_id',profile.id).order('created_at',{ascending:false}).limit(100)
+    db.from('notifications').select('id,title,body,notification_type,read_at,created_at').eq('recipient_id',profile.id).order('created_at',{ascending:false}).limit(100),
+    db.from('commission_dues').select('id,agent_id,sale_id,commission_rate,amount,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('commission_settlements').select('id,agent_id,amount,payment_method,external_reference,note,received_by,received_at').order('received_at',{ascending:false}).limit(500),
+    db.from('commission_due_reversals').select('id,agent_id,sale_id,amount,reason,reversed_by,reversed_at').order('reversed_at',{ascending:false}).limit(500)
   ]);
+  // Commission tables are introduced by migrations 010/011. Keep the existing
+  // application usable before those migrations, but surface other DB errors.
+  const optionalCommissionTables=[commissionDuesRes,commissionSettlementsRes,commissionDueReversalsRes];
+  for(const result of optionalCommissionTables){
+    if(result.error && !['42P01','PGRST205'].includes(result.error.code)) throw result.error;
+    if(result.error) result.data=[];
+  }
   for (const result of [packagesRes,salesRes,walletsRes,ledgerRes,commissionRes,depositsRes,debtsRes,closingsRes,promotionsRes,cardsRes,notificationsRes]) if (result.error) throw result.error;
   let audit=[];if(role==='admin'){const {data,error}=await db.from('audit_log').select('id,actor_id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;audit=data||[];}
   let pendingUsers=[];let pendingLinks=[];let pendingPosIds=[];if(role==='admin'){const [usersRes,linksRes]=await Promise.all([db.from('profiles').select('id,full_name,phone,role,city,governorate,created_at').eq('status','pending').order('created_at',{ascending:true}),db.from('pos_agent_links').select('id,agent_id,pos_id,created_at').eq('status','pending').order('created_at',{ascending:true})]);if(usersRes.error)throw usersRes.error;if(linksRes.error)throw linksRes.error;pendingUsers=usersRes.data||[];const ids=[...new Set([...(linksRes.data||[]).map(x=>x.agent_id),...(linksRes.data||[]).map(x=>x.pos_id)])];let names={};if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name').in('id',ids);if(error)throw error;names=Object.fromEntries((data||[]).map(x=>[x.id,x.full_name]));}pendingLinks=(linksRes.data||[]).map(x=>({...x,agent_name:names[x.agent_id],pos_name:names[x.pos_id]}));}
@@ -68,10 +78,10 @@ export async function loadWorkspace(profile) {
     agents=data.filter(x=>x.role==='agent').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'active':'suspended',sales:0}));
     points=data.filter(x=>x.role==='pos').map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:null,balance:Number(balances.find(w=>w.owner_id===x.id)?.balance||0),status:x.status==='active'?'unlinked':'suspended'}));
   } else if (role==='agent') {
-    const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id').eq('agent_id',profile.id).eq('status','active');
+    const {data:links,error:linkError}=await db.from('pos_agent_links').select('pos_id,pricing_mode').eq('agent_id',profile.id).eq('status','active');
     if(linkError) throw linkError;
     const ids=(links||[]).map(x=>x.pos_id);
-    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;points=data.map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:'linked'}));}
+    if(ids.length){const {data,error}=await db.from('profiles').select('id,full_name,phone,city,governorate,district,address').in('id',ids);if(error)throw error;points=data.map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',governorate:x.governorate||'',district:x.district||'',address:x.address||'',agent_id:profile.id,balance:Number(walletsRes.data.find(w=>w.owner_id===x.id)?.balance||0),status:'linked',pricing_mode:(links||[]).find(l=>l.pos_id===x.id)?.pricing_mode||'commission'}));}
   }
   if(role==='pos'){
     const {data:activeLinks,error:activeLinkError}=await db.from('pos_agent_links').select('agent_id,pricing_mode').eq('pos_id',profile.id).eq('status','active');
@@ -94,7 +104,7 @@ export async function loadWorkspace(profile) {
   const ledger=ledgerRes.data.map(x=>({id:x.id,date:x.created_at,description:x.description,type:x.entry_type,amount:Number(x.amount)}));
   const cardCounts=new Map();for(const c of (cardsRes.data||[])){const k=c.package_id;const v=cardCounts.get(k)||{available:0,sold:0,gift:0,reserved:0,void:0};if(c.status in v)v[c.status]+=Number(c.quantity||0);cardCounts.set(k,v);}
   const packages=packagesRes.data.map(x=>({id:x.id,agent_id:x.agent_id,name:x.name,network_id:x.network_id,customer_price:Number(x.customer_price),seller_price:Number(x.seller_price),available:cardCounts.get(x.id)?.available||0,active:x.is_active}));
-  return { role, networks, packages, sales, points, agents, ledger, wallets:walletsRes.data, deposits:depositsRes.data||[], debts:debtsRes.data||[], closings:closingsRes.data||[], promotions:promotionsRes.data||[], inventory:[...cardCounts.entries()].map(([package_id,v])=>({package_id,...v})), commissionRate:Number(commissionRes.data.rate), notifications:notificationsRes.data||[], audit, pendingUsers, pendingLinks, pendingPosIds };
+  return { role, networks, packages, sales, points, agents, ledger, wallets:walletsRes.data, deposits:depositsRes.data||[], debts:debtsRes.data||[], closings:closingsRes.data||[], promotions:promotionsRes.data||[], inventory:[...cardCounts.entries()].map(([package_id,v])=>({package_id,...v})), commissionRate:Number(commissionRes.data.rate), commissionDues:commissionDuesRes.data||[], commissionSettlements:commissionSettlementsRes.data||[], commissionDueReversals:commissionDueReversalsRes.data||[], notifications:notificationsRes.data||[], audit, pendingUsers, pendingLinks, pendingPosIds };
 }
 
 export async function signUp(payload) {

@@ -34,6 +34,24 @@ phase5_sql=(ROOT/'sql/004_atomic_promotion_sales.sql').read_text(encoding='utf-8
 phase6_sql=(ROOT/'sql/005_notifications_audit_indexes.sql').read_text(encoding='utf-8')
 phase7_sql=(ROOT/'sql/006_reporting_indexes.sql').read_text(encoding='utf-8')
 phase13_sql=(ROOT/'sql/007_security_financial_fixes.sql').read_text(encoding='utf-8')
+
+# phase 17-19: commission due accounting, reversal, POS deposit idempotency and UI compatibility.
+app_js=(ROOT/'js'/'app.js').read_text(encoding='utf-8')
+service_js=(ROOT/'js'/'supabase-service.js').read_text(encoding='utf-8')
+phase17_sql=(ROOT/'sql/010_commission_dues_and_pos_pricing.sql').read_text(encoding='utf-8')
+phase18_sql=(ROOT/'sql/011_reverse_commission_due_on_sale_cancel.sql').read_text(encoding='utf-8')
+phase19_sql=(ROOT/'sql/012_harden_pos_deposit_idempotency.sql').read_text(encoding='utf-8')
+for name,source in [('phase17',phase17_sql),('phase18',phase18_sql),('phase19',phase19_sql)]:
+    assert re.search(r'^begin\s*;',source,re.I|re.M), f'{name} transaction begin missing'
+    assert re.search(r'^commit\s*;',source,re.I|re.M), f'{name} transaction commit missing'
+assert 'commission_dues' in phase17_sql and 'record_commission_settlement' in phase17_sql
+assert 'pricing_mode' in phase17_sql and 'create_sale' in phase17_sql
+assert 'commission_due_reversals' in phase18_sql and 'cancel_sale' in phase18_sql
+assert 'pg_advisory_xact_lock' in phase19_sql and 'v_existing.note is distinct from v_note' in phase19_sql
+assert '42P01' in service_js and 'PGRST205' in service_js
+assert 'ownDues' in app_js and 'ownReversals' in app_js and 'ownPaid' in app_js
+print('PASS: phases 17-19 commission, cancellation, deposit idempotency and pre-migration compatibility static checks')
+
 phase14_sql=(ROOT/'sql/008_idempotent_debt_settlement.sql').read_text(encoding='utf-8')
 all_sql=sql+'\n'+financial_sql+'\n'+phase4_sql+'\n'+phase5_sql+'\n'+phase6_sql+'\n'+phase7_sql+'\n'+phase13_sql+'\n'+phase14_sql
 if all_sql.count('$$')%2: errors.append('Unbalanced SQL dollar quote delimiters')
@@ -105,7 +123,7 @@ for token in ['saveOfflineSnapshot','getOfflineSnapshot','OFFLINE_DB','IndexedDB
     assert token in service_js, f'missing offline cache service: {token}'
 for token in ["state.mode==='offline'",'للقراءة فقط','saveOfflineSnapshot','getCurrentProfile()']:
     assert token in app_js, f'missing offline read-only handling: {token}'
-assert "safinet-v2-shell-11" in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert "safinet-v2-shell-12" in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert (ROOT/'docs/OFFLINE_MODE_AR.md').exists()
 print('PASS: phase 8 offline read-only cache and safety guards static checks')
 
@@ -137,7 +155,7 @@ native_js=(ROOT/'js'/'native-android.js').read_text(encoding='utf-8')
 for token in ['App.addListener(\'backButton\'','appStateChange','Network.addListener','Network.getStatus','onNetworkChange']:
     assert token in native_js, f'phase11 native bridge missing: {token}'
 assert "'./js/native-android.js'" in (ROOT/'sw.js').read_text(encoding='utf-8')
-assert 'safinet-v2-shell-11' in (ROOT/'sw.js').read_text(encoding='utf-8')
+assert 'safinet-v2-shell-12' in (ROOT/'sw.js').read_text(encoding='utf-8')
 assert '@capacitor/network' in json.loads((ROOT/'package.json').read_text(encoding='utf-8'))['dependencies']
 assert 'setupNativeAndroid' in (ROOT/'js'/'app.js').read_text(encoding='utf-8')
 assert (ROOT/'docs'/'ANDROID_PHASE11_AR.md').is_file()

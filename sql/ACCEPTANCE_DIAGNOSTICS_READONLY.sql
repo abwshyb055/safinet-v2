@@ -7,7 +7,7 @@ select n.nspname as schema_name,c.relname as table_name,c.relrowsecurity as rls_
 from pg_class c join pg_namespace n on n.oid=c.relnamespace
 where n.nspname='public' and c.relkind='r'
   and c.relname in ('profiles','networks','packages','pos_agent_links','cards','wallets','sales',
-                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log')
+                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log','commission_dues','commission_settlements')
 order by c.relname;
 
 -- 2) السياسات المعرّفة على الجداول الحساسة.
@@ -15,7 +15,7 @@ select schemaname,tablename,policyname,cmd,roles,qual,with_check
 from pg_policies
 where schemaname='public'
   and tablename in ('profiles','networks','packages','pos_agent_links','cards','wallets','sales',
-                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log')
+                    'sale_cards','ledger_entries','pos_deposits','pos_debts','promotions','notifications','audit_log','commission_dues','commission_settlements','commission_due_reversals')
 order by tablename,policyname;
 
 -- 3) دوال SECURITY DEFINER التي لا تثبّت search_path.
@@ -28,10 +28,17 @@ where n.nspname='public' and p.prosecdef
                  where cfg like 'search_path=public, pg_temp%')
 order by p.proname;
 
--- 4) المبيعات التي لا يتوازن فيها الإجمالي مع العمولة وصافي الوكيل (المتوقع صفر صفوف).
-select id,total_amount,commission_amount,agent_net_amount
-from public.sales
-where round(total_amount-commission_amount-agent_net_amount,2)<>0;
+-- 4) فحص صافي الوكيل وفق نظام القيود التاريخي والجديد.
+-- قبل فصل المستحقات: صافي الوكيل = الإجمالي - العمولة.
+-- بعد إنشاء commission_dues: يُقيد للوكيل كامل الإجمالي وتبقى العمولة مستحقاً مستقلاً.
+select s.id,s.total_amount,s.commission_amount,s.agent_net_amount,
+       case when exists(select 1 from public.commission_dues d where d.sale_id=s.id)
+            then 'commission_due_model' else 'legacy_or_zero_commission' end as accounting_model
+from public.sales s
+where (exists(select 1 from public.commission_dues d where d.sale_id=s.id)
+       and round(s.total_amount-s.agent_net_amount,2)<>0)
+   or (not exists(select 1 from public.commission_dues d where d.sale_id=s.id)
+       and round(s.total_amount-s.commission_amount-s.agent_net_amount,2)<>0);
 
 -- 5) الكروت المرتبطة بأكثر من عملية (المتوقع صفر صفوف).
 select card_id,count(*) as sale_links
