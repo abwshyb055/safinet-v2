@@ -51,3 +51,5 @@ jobs:
         run: python tests/customer_delivery_queue_review.py
       - name: Review delivery worker primitives
         run: python tests/delivery_worker_primitives_review.py
+      - name: Review server-only delivery payload
+        run: python tests/delivery_payload_server_only_review.py
