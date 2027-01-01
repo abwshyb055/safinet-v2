@@ -2,6 +2,10 @@
 -- Migration additive. Review and test on a staging database before applying.
 begin;
 
+alter table public.pos_agent_links add column if not exists pricing_mode text not null default 'commission';
+alter table public.pos_agent_links drop constraint if exists pos_agent_links_pricing_mode_check;
+alter table public.pos_agent_links add constraint pos_agent_links_pricing_mode_check check (pricing_mode in ('commission','no_commission'));
+
 create table if not exists public.commission_dues (
  id uuid primary key default gen_random_uuid(),
  agent_id uuid not null references public.profiles(id) on delete restrict,
