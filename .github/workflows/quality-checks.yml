@@ -47,3 +47,5 @@ jobs:
         run: python tests/security_audit.py
       - name: Review card-code access policies
         run: python tests/card_code_access_review.py
+      - name: Review customer delivery queue
+        run: python tests/customer_delivery_queue_review.py
