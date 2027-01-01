@@ -7,6 +7,7 @@ checks=[
  ("claim accepts only retryable states","v_delivery.status not in ('pending','failed')" in sql),
  ("cancelled sales are not dispatched","status='cancelled'" in sql and "sale_not_completed" in sql),
  ("attempt counter increments once per claim","v_attempt:=v_delivery.attempts+1" in sql),
+ ("delivery retries are capped at five","v_delivery.attempts>=5" in sql and "retry_limit_reached" in sql),
  ("claim creates an attempt audit row","insert into public.delivery_attempts" in sql),
  ("finish RPC is service-role only","grant execute on function public.finish_customer_delivery(uuid,integer,text,text,text) to service_role" in sql),
  ("sent requires provider reference","p_status='sent' and nullif(trim(p_provider_reference),'') is null" in sql),
