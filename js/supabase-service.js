@@ -76,7 +76,15 @@ export async function loadWorkspace(profile) {
   if(role==='pos'){
     const {data:activeLinks,error:activeLinkError}=await db.from('pos_agent_links').select('agent_id,pricing_mode').eq('pos_id',profile.id).eq('status','active');
     if(activeLinkError) throw activeLinkError;
+    const agentIds=[...new Set((activeLinks||[]).map(x=>x.agent_id).filter(Boolean))];
+    if(agentIds.length){
+      const {data:linkedProfiles,error:profilesError}=await db.from('profiles').select('id,full_name,phone,city,status').in('id',agentIds).eq('status','active');
+      if(profilesError) throw profilesError;
+      agents=(linkedProfiles||[]).map(x=>({id:x.id,name:x.full_name,phone:x.phone||'',city:x.city||'',status:'active'}));
+    }
+    const activeAgentIds=new Set(agents.map(a=>a.id));
     const modeByAgent=new Map((activeLinks||[]).map(x=>[x.agent_id,x.pricing_mode||'commission']));
+    packagesRes.data=packagesRes.data.filter(pkg=>activeAgentIds.has(pkg.agent_id));
     for(const pkg of packagesRes.data){if(modeByAgent.get(pkg.agent_id)==='no_commission')pkg.seller_price=Number(pkg.customer_price);}
   }
   const packageMap=new Map(packagesRes.data.map(x=>[x.id,x.name]));
@@ -84,7 +92,7 @@ export async function loadWorkspace(profile) {
   const sales=salesRes.data.map(x=>({id:x.id.slice(0,8).toUpperCase(),raw_id:x.id,date:x.created_at,package:packageMap.get(x.package_id)||'باقة',qty:x.quantity,bonus_qty:Number(x.bonus_quantity||0),promotion_name:x.promotion_name_snapshot||null,total:Number(x.total_amount),commission_rate:Number(x.commission_rate),commission:Number(x.commission_amount),status:x.status,seller:pointMap.get(x.pos_id)||'نقطة بيع'}));
   const ledger=ledgerRes.data.map(x=>({id:x.id,date:x.created_at,description:x.description,type:x.entry_type,amount:Number(x.amount)}));
   const cardCounts=new Map();for(const c of (cardsRes.data||[])){const k=c.package_id;const v=cardCounts.get(k)||{available:0,sold:0,gift:0,reserved:0,void:0};if(c.status in v)v[c.status]+=Number(c.quantity||0);cardCounts.set(k,v);}
-  const packages=packagesRes.data.map(x=>({id:x.id,name:x.name,network_id:x.network_id,customer_price:Number(x.customer_price),seller_price:Number(x.seller_price),available:cardCounts.get(x.id)?.available||0,active:x.is_active}));
+  const packages=packagesRes.data.map(x=>({id:x.id,agent_id:x.agent_id,name:x.name,network_id:x.network_id,customer_price:Number(x.customer_price),seller_price:Number(x.seller_price),available:cardCounts.get(x.id)?.available||0,active:x.is_active}));
   return { role, networks, packages, sales, points, agents, ledger, wallets:walletsRes.data, deposits:depositsRes.data||[], debts:debtsRes.data||[], closings:closingsRes.data||[], promotions:promotionsRes.data||[], inventory:[...cardCounts.entries()].map(([package_id,v])=>({package_id,...v})), commissionRate:Number(commissionRes.data.rate), notifications:notificationsRes.data||[], audit, pendingUsers, pendingLinks, pendingPosIds };
 }
 
