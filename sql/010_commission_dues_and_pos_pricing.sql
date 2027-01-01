@@ -29,8 +29,12 @@ alter table public.commission_dues enable row level security;
 alter table public.commission_settlements enable row level security;
 drop policy if exists commission_dues_admin_read on public.commission_dues;
 create policy commission_dues_admin_read on public.commission_dues for select to authenticated using (public.is_admin());
+drop policy if exists commission_dues_agent_read on public.commission_dues;
+create policy commission_dues_agent_read on public.commission_dues for select to authenticated using (agent_id=auth.uid());
 drop policy if exists commission_settlements_admin_read on public.commission_settlements;
 create policy commission_settlements_admin_read on public.commission_settlements for select to authenticated using (public.is_admin());
+drop policy if exists commission_settlements_agent_read on public.commission_settlements;
+create policy commission_settlements_agent_read on public.commission_settlements for select to authenticated using (agent_id=auth.uid());
 grant select on public.commission_dues,public.commission_settlements to authenticated;
 
 create or replace function public.record_commission_settlement(
