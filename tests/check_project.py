@@ -40,8 +40,8 @@ phase17_sql=(ROOT/'sql/010_commission_dues_and_pos_pricing.sql').read_text(encod
 phase18_sql=(ROOT/'sql/011_reverse_commission_due_on_sale_cancel.sql').read_text(encoding='utf-8')
 phase19_sql=(ROOT/'sql/012_harden_pos_deposit_idempotency.sql').read_text(encoding='utf-8')
 for name,source in [('phase17',phase17_sql),('phase18',phase18_sql),('phase19',phase19_sql)]:
-    assert re.search(r'^begin\\s*;',source,re.I|re.M), f'{name} transaction begin missing'
-    assert re.search(r'^commit\\s*;',source,re.I|re.M), f'{name} transaction commit missing'
+    assert re.search(r'^begin\s*;',source,re.I|re.M), f'{name} transaction begin missing'
+    assert re.search(r'^commit\s*;',source,re.I|re.M), f'{name} transaction commit missing'
 assert 'commission_dues' in phase17_sql and 'record_commission_settlement' in phase17_sql
 assert 'pricing_mode' in phase17_sql and 'create_sale' in phase17_sql
 assert 'commission_due_reversals' in phase18_sql and 'cancel_sale' in phase18_sql
