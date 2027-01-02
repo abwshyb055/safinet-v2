@@ -645,7 +645,7 @@ async function saveSettings() {
   localStorage.setItem('safinet.printer.name', $('prName').value.trim() || APP_CONFIG.defaultPrinter);
   localStorage.setItem('safinet.printer.width', $('prWidth').value);
   localStorage.setItem('safinet.printer.auto', $('prAuto').checked ? '1' : '0');
-  if (phone && online()) { try { const c = await getSB(); await c.from('profiles').update({ phone }).eq('id', S.user.id); S.user.phone = phone; } catch (e) { console.warn('phone update', e); } }
+  if (phone && online()) { try { await rpc('update_my_phone', { p_phone: phone }); S.user.phone = phone; } catch (e) { console.warn('phone update', e); toast('فشل حفظ الهاتف: ' + e.message, '#c62828'); } }
   closeM('settingsModal'); toast('تم حفظ الإعدادات ✅', '#2e7d32'); updateBars();
 }
 
