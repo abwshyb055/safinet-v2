@@ -243,7 +243,7 @@ async function loadAgent() {
     ]);
     if (pRes.error) throw pRes.error;
     S.data.packages = (pRes.data || []).map(p => ({ ...p, customer_price: Number(p.customer_price), seller_price: Number(p.seller_price) }));
-    S.data.linkedSellers = (lRes.data || []).filter(l => l.status === 'active').map(l => ({ id: l.id, seller_id: l.pos_id, seller: l.pos || {}, status: l.status, balance: 0 }));
+    S.data.linkedSellers = (lRes.data || []).filter(l => l.status === 'active').map(l => ({ id: l.id, seller_id: l.pos_id, seller: l.pos || {}, status: l.status, balance: 0, mask_card_codes: l.mask_card_codes === true }));
     S.data.wallet = (wRes.data || []).find(w => w.wallet_type === 'agent'); S.data.agentWalletBalance = Number(S.data.wallet?.balance || 0);
     S.data.incomingRequests = (rRes.data || []).map(l => ({ id: l.id, pos_id: l.pos_id, seller: l.pos || {} }));
     S.data.uploads = uRes.data || []; S.data.agentSales = sRes.data || []; S.data.promotions = prRes.data || []; S.data.ledger = ledRes.data || []; S.data.debts = dbtRes.data || [];
