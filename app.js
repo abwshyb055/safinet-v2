@@ -743,6 +743,14 @@ async function toggleMasking(posId, newValue) {
     await loadAgent();
   } catch (e) { errBox(e.message); }
 }
+async function toggleMasking(posId, newValue) {
+  if (!online()) return toast('لا يوجد اتصال', '#c62828');
+  try {
+    await rpc('set_link_masking', { p_pos_id: posId, p_mask: newValue });
+    toast(newValue ? '🔒 تم تفعيل الإخفاء على هذه النقطة' : '🔓 تم إلغاء الإخفاء', '#2e7d32');
+    await loadAgent();
+  } catch (e) { errBox(e.message); }
+}
 window.toggleMasking = toggleMasking;
 // === BOOT ===
 async function boot() {
