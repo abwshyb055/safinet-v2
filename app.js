@@ -338,7 +338,83 @@ function renderUploadsLog() {
   sum.innerHTML = `<div class="line"><span>إجمالي الكروت المرفوعة</span><b>${totalQty}</b></div><div class="line"><span>المقبول</span><b>${totalAccepted}</b></div><div class="line"><span>المكرر</span><b>${totalDup}</b></div>`;
   log.innerHTML = list.slice(0, 100).map(up => { const pkg = S.data.packages.find(p => p.id === up.package_id); return `<div class="line"><span><b>${esc(pkg?.name || up.package_id)}</b><div class="sub">${dateText(up.created_at)}</div></span><b>${up.total_count} — مقبول ${up.accepted_count} — مكرر ${up.duplicate_count}</b></div>`; }).join('');
 }
-function renderAReports() { const sales = S.data.agentSales || [], total = sales.reduce((s, x) => s + Number(x.total_amount || 0), 0), commission = sales.reduce((s, x) => s + Number(x.commission_amount || 0), 0), bonus = sales.reduce((s, x) => s + Number(x.bonus_quantity || 0), 0); $('aReports').innerHTML = `<div class="line"><span>عمليات البيع</span><b>${sales.length}</b></div><div class="line"><span>قيمة المبيعات</span><b>${money(total)}</b></div><div class="line"><span>عمولة الإدارة</span><b>${money(commission)}</b></div><div class="line"><span>صافي مستحقاتك</span><b>${money(total - commission)}</b></div><div class="line"><span>الكروت المجانية</span><b>${bonus}</b></div>`; }
+async function renderAReports() {
+  const b = $('aReports'); if (!b) return;
+  if (!online()) { b.innerHTML = '<div class="sub">📴 يتطلب إنترنت</div>'; return; }
+  b.innerHTML = '<div class="sub">جاري التحميل...</div>';
+  try {
+    const list = await rpc('list_agent_sales_details', { p_limit: 30 });
+    const sales = Array.isArray(list) ? list : [];
+    S.data.agentSalesDetails = sales;
+    if (!sales.length) {
+      b.innerHTML = '<div class="line"><span>عمليات البيع</span><b>0</b></div><div class="sub">لا عمليات بعد</div>';
+      return;
+    }
+    const total = sales.reduce((s, x) => s + Number(x.total_amount || 0), 0);
+    const comm = sales.reduce((s, x) => s + Number(x.commission_amount || 0), 0);
+    const bonus = sales.reduce((s, x) => s + Number(x.bonus_quantity || 0), 0);
+    b.innerHTML = `
+      <div class="line"><span>عمليات البيع</span><b>${sales.length}</b></div>
+      <div class="line"><span>قيمة المبيعات</span><b>${money(total)}</b></div>
+      <div class="line"><span>عمولة الإدارة</span><b>${money(comm)}</b></div>
+      <div class="line"><span>صافي مستحقاتك</span><b>${money(total - comm)}</b></div>
+      <div class="line"><span>الكروت المجانية</span><b>${bonus}</b></div>
+      <h4 style="margin-top:14px">تفاصيل المبيعات (مع أسماء نقاط البيع والأكواد)</h4>
+      <div id="aSalesDetailsList"></div>
+    `;
+    const listBox = $('aSalesDetailsList');
+    listBox.innerHTML = sales.map(s => {
+      const paid = s.paid_codes || [];
+      const bc = s.bonus_codes || [];
+      return `<div class="card-b" style="margin-bottom:10px">
+        <div class="line"><span><b>${esc(s.package_name || '')}</b><div class="sub">${dateText(s.created_at)} — <b>${esc(s.pos_name || 'نقطة بيع')}</b>${s.pos_phone ? ' (' + esc(s.pos_phone) + ')' : ''}</div></span><b>${money(s.total_amount)}</b></div>
+        <div class="sub">الكمية: ${s.quantity}${s.bonus_quantity > 0 ? ' + ' + s.bonus_quantity + ' هدية' : ''} — العمولة: ${s.commission_rate}%</div>
+        ${s.customer_phone ? `<div class="sub" dir="ltr">📱 ${esc(s.customer_phone)}</div>` : ''}
+        ${paid.length ? `<div style="margin-top:6px"><b>أكواد الكروت المدفوعة:</b>${paid.map(c => `<div class="line"><b dir="ltr">${esc(c)}</b></div>`).join('')}</div>` : ''}
+        ${bc.length ? `<div style="margin-top:6px"><b>كروت الهدية:</b>${bc.map(c => `<div class="line"><b dir="ltr">${esc(c)}</b></div>`).join('')}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          ${s.customer_phone ? `<button class="mini pri" onclick="resendSaleWhatsApp('${s.sale_id}')">📱 إعادة إرسال واتساب</button>` : '<span class="sub">لا يوجد جوال</span>'}
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    console.error('renderAReports', e);
+    b.innerHTML = `<div class="sub" style="color:#c62828">فشل: ${esc(e.message)}</div>`;
+  }
+}
+async function resendSaleWhatsApp(saleId) {
+  if (!online()) return toast('يحتاج اتصال', '#c62828');
+  const sale = (S.data.agentSalesDetails || []).find(x => x.sale_id === saleId);
+  if (!sale) return toast('البيع غير موجود', '#c62828');
+  if (!sale.customer_phone) return toast('لا يوجد رقم جوال', '#c62828');
+  const phone = normPhone(sale.customer_phone);
+  if (phone.length < 9) return toast('رقم الجوال غير صحيح', '#c62828');
+  const paid = sale.paid_codes || [];
+  const bc = sale.bonus_codes || [];
+  const qty = Number(sale.quantity || 0);
+  const unitPrice = Number(sale.customer_price || 0);
+  const customerTotal = unitPrice * qty;
+  const lines = [];
+  lines.push('🎉 ' + (S.user.name || 'صافي نت'));
+  lines.push('');
+  lines.push(`- باقة ${sale.package_name || ''}: عدد (${qty})`);
+  paid.forEach(c => lines.push('رقم الكرت: ' + c));
+  lines.push(`سعر الكرت: ${unitPrice}`);
+  lines.push(`الإجمالي: ${customerTotal}`);
+  if (bc.length) {
+    lines.push('');
+    lines.push(`🎁 مبروك لقد حصلت على ${sale.bonus_quantity} كرت مجاني`);
+    lines.push(`باقة ${sale.gift_package_name || 'الإهداء'}: عدد (${bc.length})`);
+    bc.forEach(c => lines.push('كود: ' + c));
+  }
+  lines.push('');
+  lines.push(`المبلغ المدفوع: ${customerTotal}`);
+  lines.push('شكراً لاستخدامكم صافي نت ❤️');
+  const msg = lines.join('\n');
+  window.open('https://wa.me/967' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  toast('تم فتح واتساب لإعادة الإرسال', '#2e7d32');
+}
+
 function renderAgentWallet() { const t = $('aWalletTotal'); if (t) t.innerHTML = `<div>رصيد خزينتك</div><div style="font-size:27px;font-weight:900">${money(S.data.agentWalletBalance)}</div>`; const l = $('aLedger'); if (l) { const led = S.data.ledger || []; l.innerHTML = led.length ? led.slice(0, 30).map(x => `<div class="line"><span><b>${esc(x.description || x.entry_type)}</b><div class="sub">${dateText(x.created_at)}</div></span><b style="color:${Number(x.amount) >= 0 ? '#2e7d32' : '#c62828'}">${money(x.amount)}</b></div>`).join('') : '<div class="sub">لا حركات</div>'; } }
 // ============================================================
 // الجزء 2/2 — POS + Statement + Promotions + Settings + Boot
@@ -545,9 +621,55 @@ function renderSWallet() {
 
 function renderSReports() {
   const b = $('sReports'); if (!b) return;
-  const sales = S.data.agentSales || [], total = sales.reduce((s, x) => s + Number(x.total_amount || 0), 0), qty = sales.reduce((s, x) => s + Number(x.quantity || 0), 0);
-  b.innerHTML = `<div class="line"><span>عدد العمليات</span><b>${sales.length}</b></div><div class="line"><span>الكروت المباعة</span><b>${qty}</b></div><div class="line"><span>القيمة</span><b>${money(total)}</b></div>`;
+  const sales = S.data.agentSales || [];
+  const total = sales.reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  const qty = sales.reduce((s, x) => s + Number(x.quantity || 0), 0);
+  b.innerHTML = `
+    <div class="line"><span>عدد العمليات</span><b>${sales.length}</b></div>
+    <div class="line"><span>الكروت المباعة</span><b>${qty}</b></div>
+    <div class="line"><span>القيمة</span><b>${money(total)}</b></div>
+    <h4 style="margin-top:14px">العمليات (اضغط على أي عملية لعرض التفاصيل والأكواد)</h4>
+    <div id="sSalesDetailsList"></div>
+  `;
+  const listBox = $('sSalesDetailsList');
+  if (!sales.length) { listBox.innerHTML = '<div class="sub">لا عمليات بعد</div>'; return; }
+  listBox.innerHTML = sales.slice(0, 30).map(s => `
+    <div class="line" style="cursor:pointer" onclick="openSaleDetails('${s.id}')">
+      <span>
+        <b>${esc((s.id || '').slice(0,8))}</b>
+        <div class="sub">${dateText(s.created_at)} — الكمية: ${s.quantity}${Number(s.bonus_quantity||0)>0?' + '+s.bonus_quantity+' هدية':''}</div>
+      </span>
+      <b>${money(s.total_amount)}</b>
+    </div>
+  `).join('');
 }
+async function openSaleDetails(saleId) {
+  if (!online()) return toast('يحتاج اتصال', '#c62828');
+  try {
+    const d = await rpc('get_pos_sale_details', { p_sale_id: saleId });
+    const paidCodes = d.paid_codes || [];
+    const masked = d.masked === true;
+    $('saleDetailsTtl').textContent = 'تفاصيل البيع';
+    $('saleDetailsBody').innerHTML = `
+      <div class="card-b">
+        <div class="line"><span>رقم العملية</span><b>${esc((d.sale_id || '').slice(0,8))}</b></div>
+        <div class="line"><span>التاريخ</span><b>${dateText(d.created_at)}</b></div>
+        <div class="line"><span>الباقة</span><b>${esc(d.package_name || '')}</b></div>
+        <div class="line"><span>الكمية المدفوعة</span><b>${d.quantity}</b></div>
+        ${d.bonus_quantity > 0 ? `<div class="line"><span>الهدايا</span><b>${d.bonus_quantity}</b></div>` : ''}
+        <div class="line"><span>الإجمالي</span><b>${money(d.total_amount)}</b></div>
+        ${d.customer_phone ? `<div class="line"><span>جوال المشتري</span><b dir="ltr">${esc(d.customer_phone)}</b></div>` : ''}
+        ${d.device_label ? `<div class="line"><span>الجهاز</span><b>${esc(d.device_label)}</b></div>` : ''}
+      </div>
+      <div class="card-b">
+        <h4 style="margin-top:0">أكواد الكروت المدفوعة ${masked ? '(🔒 مخفية جزئياً)' : ''}</h4>
+        ${paidCodes.length ? paidCodes.map(c => `<div class="line"><b dir="ltr">${esc(c)}</b></div>`).join('') : '<div class="sub">لا أكواد</div>'}
+      </div>
+    `;
+    openM('saleDetailsModal');
+  } catch (e) { errBox(e.message); }
+}
+
 
 function openStmt(sid) { if (!online()) return toast('كشف الحساب يتطلب اتصالاً', '#c62828'); S.data.stmtSid = sid; agentTab('stmt'); renderStmt(sid); }
 
@@ -735,6 +857,8 @@ window.saveCommission = saveCommission; window.renderUploadsLog = renderUploadsL
 window.renderAgentWallet = renderAgentWallet; window.approveReq = approveReq; window.rejectReq = rejectReq;
 window.approveUser = approveUser; window.rejectUser = rejectUser; window.setUStatus = setUStatus;
 window.approveLink = approveLink; window.rejectLink = rejectLink;
+window.openSaleDetails = openSaleDetails;
+window.resendSaleWhatsApp = resendSaleWhatsApp;
 async function toggleMasking(posId, newValue) {
   if (!online()) return toast('لا يوجد اتصال', '#c62828');
   try {
