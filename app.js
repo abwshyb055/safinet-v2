@@ -311,8 +311,10 @@ function renderASellers() {
   const q = $('aSearchS')?.value || '', list = (S.data.linkedSellers || []).filter(x => matchAgent(x.seller, q)), box = $('aSellersList');
   if (!list.length) { box.innerHTML = '<div class="card"><div class="sub" style="text-align:center">لا توجد نتائج</div></div>'; return; }
   box.innerHTML = list.map(x => {
-    const s = x.seller || {}; const debt = (S.data.debts || []).filter(d => d.pos_id === x.seller_id && !d.reversed_at).reduce((z, d) => z + (Number(d.amount) - Number(d.settled_amount)), 0);
-    return `<div class="sp" onclick="openStmt('${x.seller_id}')"><div class="sp-top"><div><b class="sp-name">${esc(s.full_name || 'نقطة بيع')}</b><div class="sub" style="direction:ltr;text-align:right">(${esc(s.phone || '')})</div>${s.city ? `<div class="sub">📍 ${esc([s.city, s.address].filter(Boolean).join(' • '))}</div>` : ''}</div><span class="bdg bon">نقطة البيع</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div><div class="sub">الرصيد:</div><b class="sp-bal">${money(x.balance)}</b>${debt > 0 ? `<div class="debt-tag">مديونية: ${money(debt)}</div>` : ''}</div><div style="display:flex;gap:6px" onclick="event.stopPropagation()"><button class="mini" style="background:#ef6c00;color:#fff" onclick="openDep('${x.seller_id}')">إيداع</button><button class="mini pri" onclick="openStmt('${x.seller_id}')">كشف</button></div></div></div>`;
+    const s = x.seller || {};
+    const debt = (S.data.debts || []).filter(d => d.pos_id === x.seller_id && !d.reversed_at).reduce((z, d) => z + (Number(d.amount) - Number(d.settled_amount)), 0);
+    const masked = x.mask_card_codes === true;
+    return `<div class="sp" onclick="openStmt('${x.seller_id}')"><div class="sp-top"><div><b class="sp-name">${esc(s.full_name || 'نقطة بيع')}</b><div class="sub" style="direction:ltr;text-align:right">(${esc(s.phone || '')})</div>${s.city ? `<div class="sub">📍 ${esc([s.city, s.address].filter(Boolean).join(' • '))}</div>` : ''}${masked ? '<div style="margin-top:4px"><span class="bdg boff">🔒 إخفاء مفعّل</span></div>' : ''}</div><span class="bdg bon">نقطة البيع</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:6px"><div><div class="sub">الرصيد:</div><b class="sp-bal">${money(x.balance)}</b>${debt > 0 ? `<div class="debt-tag">مديونية: ${money(debt)}</div>` : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()"><button class="mini" style="background:#ef6c00;color:#fff" onclick="openDep('${x.seller_id}')">إيداع</button><button class="mini pri" onclick="openStmt('${x.seller_id}')">كشف</button><button class="mini ${masked ? 'ok' : 'no'}" onclick="toggleMasking('${x.seller_id}',${!masked})">${masked ? '🔓 إظهار' : '🔒 إخفاء'}</button></div></div></div>`;
   }).join('');
 }
 function renderReqs() {
@@ -733,7 +735,15 @@ window.saveCommission = saveCommission; window.renderUploadsLog = renderUploadsL
 window.renderAgentWallet = renderAgentWallet; window.approveReq = approveReq; window.rejectReq = rejectReq;
 window.approveUser = approveUser; window.rejectUser = rejectUser; window.setUStatus = setUStatus;
 window.approveLink = approveLink; window.rejectLink = rejectLink;
-
+async function toggleMasking(posId, newValue) {
+  if (!online()) return toast('لا يوجد اتصال', '#c62828');
+  try {
+    await rpc('set_link_masking', { p_pos_id: posId, p_mask: newValue });
+    toast(newValue ? '🔒 تم تفعيل الإخفاء على هذه النقطة' : '🔓 تم إلغاء الإخفاء', '#2e7d32');
+    await loadAgent();
+  } catch (e) { errBox(e.message); }
+}
+window.toggleMasking = toggleMasking;
 // === BOOT ===
 async function boot() {
   updOff();
