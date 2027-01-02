@@ -232,7 +232,7 @@ async function loadAgent() {
     const c = await getSB();
     const [pRes, lRes, wRes, rRes, uRes, sRes, prRes, ledRes, dbtRes] = await Promise.all([
       c.from('packages').select('*').eq('agent_id', S.user.id).order('created_at', { ascending: false }),
-      c.from('pos_agent_links').select('*,pos:pos_id(id,full_name,phone,city,governorate,district,address)').eq('agent_id', S.user.id).order('created_at', { ascending: false }),
+      c.from('pos_agent_links').select('*,pos:pos_id(id,full_name,phone,city,governorate,district,address)').eq('agent_id', S.user.id).eq('agent_id', S.user.id).order('created_at', { ascending: false }),
       c.from('wallet_balances').select('id,owner_id,wallet_type,balance').eq('owner_id', S.user.id),
       c.from('pos_agent_links').select('*,pos:pos_id(id,full_name,phone)').eq('agent_id', S.user.id).eq('status','pending'),
       c.from('card_upload_batches').select('*').eq('agent_id', S.user.id).order('created_at', { ascending: false }).limit(100),
