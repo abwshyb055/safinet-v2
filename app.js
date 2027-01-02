@@ -488,14 +488,27 @@ async function sell() {
 }
 
 function buildSaleMessage(result, pkg, agent) {
-  const paidCodes = result.paid_card_codes || [], bonusCodes = result.bonus_card_codes || [], lines = [];
+  const paidCodes = result.paid_card_codes || [];
+  const bonusCodes = result.bonus_card_codes || [];
+  const qty = Number(result.quantity || 0);
+  const unitPrice = Number(pkg?.customer_price || 0);
+  const customerTotal = unitPrice * qty;
+  const lines = [];
   lines.push('🎉 ' + (agent?.name || 'صافي نت'));
   lines.push('');
-  lines.push(`- باقة ${pkg?.name || ''}: عدد (${result.quantity})`);
+  lines.push(`- باقة ${pkg?.name || ''}: عدد (${qty})`);
   paidCodes.forEach(c => lines.push('رقم الكرت: ' + c));
-  lines.push(`الإجمالي: ${result.total_amount}`);
-  if (bonusCodes.length) { lines.push(''); lines.push(`🎁 مبروك لقد حصلت على ${result.bonus_quantity} كرت مجاني`); lines.push(`باقة ${result.promotion_name || 'الإهداء'}: عدد (${bonusCodes.length})`); bonusCodes.forEach(c => lines.push('كود: ' + c)); }
-  lines.push(''); lines.push(`المبلغ المدفوع: ${result.total_amount}`); lines.push('شكراً لاستخدامكم صافي نت ❤️');
+  lines.push(`سعر الكرت: ${unitPrice}`);
+  lines.push(`الإجمالي: ${customerTotal}`);
+  if (bonusCodes.length) {
+    lines.push('');
+    lines.push(`🎁 مبروك لقد حصلت على ${result.bonus_quantity} كرت مجاني`);
+    lines.push(`باقة ${result.promotion_name || 'الإهداء'}: عدد (${bonusCodes.length})`);
+    bonusCodes.forEach(c => lines.push('كود: ' + c));
+  }
+  lines.push('');
+  lines.push(`المبلغ المدفوع: ${customerTotal}`);
+  lines.push('شكراً لاستخدامكم صافي نت ❤️');
   return lines.join('\n');
 }
 
